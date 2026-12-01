@@ -13,7 +13,8 @@ const QUICK_START_MS = 10000; // quick-play rooms start on their own once enough
 const QUICK_FULL_START_MS = 3000;
 const JOINS_PER_MINUTE = 12;
 const BLOCKED_NAMES = /^(system|server|admin|moderator|host|pop ?quiz)$/i;
-const RUDE = /(fuck|shit|cunt|nigg|fag|bitch|whore|slut|rape|nazi|retard)/i; // shortcut: tiny list, swap for a proper filter if rooms go public widely
+const RUDE = /(fuck|cunt|nigg|bitch|whore)/i;
+const RUDE_WORD = /^(shit(s|ty|head)?|rap(e|ist)s?|nazis?|fags?|faggots?|sluts?|retards?)$/i; // whole words only: Nazia, Shital and Grape are names // shortcut: tiny list, swap for a proper filter if rooms go public widely
 
 const now = () => performance.now(); // monotonic: changing the system clock cannot stretch a fuse
 const rooms = new Map();
@@ -38,7 +39,8 @@ function cleanName(n) {
     .replace(/\s+/g, ' ')
     .trim();
   const name = [...s].slice(0, 20).join('');
-  if (!name || BLOCKED_NAMES.test(name) || RUDE.test(name.replace(/[^a-z]/gi, ''))) return 'Player';
+  const letters = name.replace(/[^a-z]/gi, '');
+  if (!name || BLOCKED_NAMES.test(name) || RUDE.test(letters) || RUDE_WORD.test(letters) || name.split(/[^a-z]+/i).some((w) => RUDE_WORD.test(w))) return 'Player';
   return name;
 }
 const cleanToken = (t) => (typeof t === 'string' && /^[\w-]{16,64}$/.test(t) ? t : null);
@@ -142,6 +144,9 @@ module.exports = function attach(io, opts = {}) {
       id: `${room.code}-${room.matches}-${crypto.randomBytes(3).toString('hex')}`,
       players: players.map((m) => ({ id: m.id, name: m.name, avatar: m.avatar })),
       settings: room.settings, questions: qs, now: now(),
+      playedAt: (room.playedAt ||= new Map()),
+      // Rejected guesses feed the weekly top-up: question and text only, nothing about the player.
+      onMiss: (q, text) => console.log('POPQUIZ_MISS ' + JSON.stringify({ q, text })),
     });
     settle(room);
     return true;
@@ -221,6 +226,7 @@ module.exports = function attach(io, opts = {}) {
       bindSocket(socket, room, existing);
       socket.join(room.code);
       ack({ ok: true, code: room.code, resumed: true });
+      checkQuickStart(room); // the drop cancelled a running countdown; coming back restarts it
       return settle(room);
     }
     if (room.members.size >= room.settings.maxPlayers) return ack({ ok: false, error: 'full' });

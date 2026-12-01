@@ -403,4 +403,13 @@ function freshAnswer(m) {
   assert.equal(P.neededAnswers(6), 48);
 }
 
+{
+  // A room's history carries into the rematch: its first prompt is one the last match did not play.
+  const played = new Map();
+  const first = P.createMatch({ id: 'a', players: PLAYERS(3), settings: {}, questions: BANK, now: 0, playedAt: played });
+  const second = P.createMatch({ id: 'b', players: PLAYERS(3), settings: {}, questions: BANK, now: 0, playedAt: played });
+  assert.notEqual(second.question.id, first.question.id, 'rematch avoids the previous prompt');
+  assert.equal(played.size, 2);
+}
+
 console.log('party engine: all checks passed');

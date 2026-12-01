@@ -511,7 +511,7 @@
     myLog[state.round] = mine;
     if (state.mode === 'unlimited' || state.mode === 'party') {
       const recent = store.get('rf-recent', []);
-      store.set('rf-recent', [rv.question.id, ...recent.filter((x) => x !== rv.question.id)].slice(0, 60));
+      store.set('rf-recent', [rv.question.id, ...recent.filter((x) => x !== rv.question.id)].slice(0, 200));
     }
     $('answer').disabled = true;
     $('go').disabled = true;

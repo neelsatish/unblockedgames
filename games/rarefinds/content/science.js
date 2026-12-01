@@ -1,16 +1,16 @@
 const ELEMENTS = [
   ['Hydrogen', 'H'], ['Helium', 'He'], ['Lithium', 'Li'], ['Beryllium', 'Be'], ['Boron', 'B'], ['Carbon', 'C'], ['Nitrogen', 'N'], ['Oxygen', 'O'],
-  ['Fluorine', 'F'], ['Neon', 'Ne'], ['Sodium', 'Na'], ['Magnesium', 'Mg'], ['Aluminium|Aluminum', 'Al'], ['Silicon', 'Si'], ['Phosphorus', 'P'],
-  ['Sulfur|Sulphur', 'S'], ['Chlorine', 'Cl'], ['Argon', 'Ar'], ['Potassium', 'K'], ['Calcium', 'Ca'], ['Scandium', 'Sc'], ['Titanium', 'Ti'],
-  ['Vanadium', 'V'], ['Chromium', 'Cr'], ['Manganese', 'Mn'], ['Iron', 'Fe'], ['Cobalt', 'Co'], ['Nickel', 'Ni'], ['Copper', 'Cu'], ['Zinc', 'Zn'],
+  ['Fluorine', 'F'], ['Neon', 'Ne'], ['Sodium|natrium', 'Na'], ['Magnesium', 'Mg'], ['Aluminium|Aluminum', 'Al'], ['Silicon', 'Si'], ['Phosphorus', 'P'],
+  ['Sulfur|Sulphur', 'S'], ['Chlorine', 'Cl'], ['Argon', 'Ar'], ['Potassium|kalium', 'K'], ['Calcium', 'Ca'], ['Scandium', 'Sc'], ['Titanium', 'Ti'],
+  ['Vanadium', 'V'], ['Chromium', 'Cr'], ['Manganese', 'Mn'], ['Iron|ferrum', 'Fe'], ['Cobalt', 'Co'], ['Nickel', 'Ni'], ['Copper|cuprum', 'Cu'], ['Zinc', 'Zn'],
   ['Gallium', 'Ga'], ['Germanium', 'Ge'], ['Arsenic', 'As'], ['Selenium', 'Se'], ['Bromine', 'Br'], ['Krypton', 'Kr'], ['Rubidium', 'Rb'],
   ['Strontium', 'Sr'], ['Yttrium', 'Y'], ['Zirconium', 'Zr'], ['Niobium', 'Nb'], ['Molybdenum', 'Mo'], ['Technetium', 'Tc'], ['Ruthenium', 'Ru'],
-  ['Rhodium', 'Rh'], ['Palladium', 'Pd'], ['Silver', 'Ag'], ['Cadmium', 'Cd'], ['Indium', 'In'], ['Tin', 'Sn'], ['Antimony', 'Sb'], ['Tellurium', 'Te'],
+  ['Rhodium', 'Rh'], ['Palladium', 'Pd'], ['Silver|argentum', 'Ag'], ['Cadmium', 'Cd'], ['Indium', 'In'], ['Tin|stannum', 'Sn'], ['Antimony|stibium', 'Sb'], ['Tellurium', 'Te'],
   ['Iodine', 'I'], ['Xenon', 'Xe'], ['Caesium|Cesium', 'Cs'], ['Barium', 'Ba'], ['Lanthanum', 'La'], ['Cerium', 'Ce'], ['Praseodymium', 'Pr'],
   ['Neodymium', 'Nd'], ['Promethium', 'Pm'], ['Samarium', 'Sm'], ['Europium', 'Eu'], ['Gadolinium', 'Gd'], ['Terbium', 'Tb'], ['Dysprosium', 'Dy'],
   ['Holmium', 'Ho'], ['Erbium', 'Er'], ['Thulium', 'Tm'], ['Ytterbium', 'Yb'], ['Lutetium', 'Lu'], ['Hafnium', 'Hf'], ['Tantalum', 'Ta'],
-  ['Tungsten|Wolfram', 'W'], ['Rhenium', 'Re'], ['Osmium', 'Os'], ['Iridium', 'Ir'], ['Platinum', 'Pt'], ['Gold', 'Au'], ['Mercury@Mercury (element)', 'Hg'],
-  ['Thallium', 'Tl'], ['Lead', 'Pb'], ['Bismuth', 'Bi'], ['Polonium', 'Po'], ['Astatine', 'At'], ['Radon', 'Rn'], ['Francium', 'Fr'], ['Radium', 'Ra'],
+  ['Tungsten|Wolfram', 'W'], ['Rhenium', 'Re'], ['Osmium', 'Os'], ['Iridium', 'Ir'], ['Platinum', 'Pt'], ['Gold|aurum', 'Au'], ['Mercury|quicksilver|hydrargyrum@Mercury (element)', 'Hg'],
+  ['Thallium', 'Tl'], ['Lead|plumbum', 'Pb'], ['Bismuth', 'Bi'], ['Polonium', 'Po'], ['Astatine', 'At'], ['Radon', 'Rn'], ['Francium', 'Fr'], ['Radium', 'Ra'],
   ['Actinium', 'Ac'], ['Thorium', 'Th'], ['Protactinium', 'Pa'], ['Uranium', 'U'], ['Neptunium', 'Np'], ['Plutonium', 'Pu'], ['Americium', 'Am'],
   ['Curium', 'Cm'], ['Berkelium', 'Bk'], ['Californium', 'Cf'], ['Einsteinium', 'Es'], ['Fermium', 'Fm'], ['Mendelevium', 'Md'], ['Nobelium', 'No'],
   ['Lawrencium', 'Lr'], ['Rutherfordium', 'Rf'], ['Dubnium', 'Db'], ['Seaborgium', 'Sg'], ['Bohrium', 'Bh'], ['Hassium', 'Hs'], ['Meitnerium', 'Mt'],
@@ -59,17 +59,18 @@ module.exports = [
     qualifier: 'Anatomical or common names; groups like "rib" or "vertebra" count',
     strip: ['bone'],
     answers: `
-      Femur|thigh bone; Tibia|shin bone|shinbone; Fibula; Patella|kneecap|knee cap; Humerus; Radius@Radius (bone); Ulna;
-      Clavicle|collarbone|collar bone; Scapula|shoulder blade; Sternum|breastbone|breast bone; Rib|ribs|rib cage; Vertebra|vertebrae|spine|backbone|spinal column;
-      Sacrum; Coccyx|tailbone|tail bone; Hip bone|pelvis|pelvic bone|coxal bone|innominate bone; Ilium@Ilium (bone); Ischium; Pubis|pubic bone@Pubis (bone);
-      Mandible|jawbone|jaw bone|lower jaw|jaw; Maxilla|upper jaw; Frontal bone; Parietal bone; Temporal bone; Occipital bone;
-      Sphenoid bone; Ethmoid bone; Nasal bone; Lacrimal bone; Zygomatic bone|cheekbone|cheek bone; Palatine bone; Vomer;
-      Inferior nasal concha|turbinate; Hyoid bone|hyoid; Malleus|hammer; Incus|anvil; Stapes|stirrup;
-      Atlas@Atlas (anatomy); Axis@Axis (anatomy); Scaphoid bone|scaphoid; Lunate bone|lunate; Triquetral bone|triquetrum;
+      Femur|thighbone|upper leg bone|thigh|thigh bone; Tibia|shin|tibia bone|shin bone|shinbone; Fibula|calf bone|fibula bone; Patella|kneecap bone|knee bone|kneecap|knee cap; Humerus|upper arm bone|arm bone|funny bone; Radius|forearm bone|radius bone@Radius (bone); Ulna|ulna bone;
+      Clavicle|collar|collarbones|collarbone|collar bone; Scapula|shoulder bone|scapulae|shoulder blade; Sternum|breast bone|chest bone|breastbone|breast bone; Rib|rib bone|true ribs|false ribs|floating ribs|ribs|rib cage; Vertebra|vertebral column|vertebral bone|spinal bone|vertebral bones|vertebrae|spine|backbone|spinal column;
+      Sacrum|sacral bone; Coccyx|coccygeal bone|tail|tailbone|tail bone; Hip bone|hip|pelvic girdle|os coxae|pelvis|pelvic bone|coxal bone|innominate bone; Ilium@Ilium (bone); Ischium; Pubis|pubic bone@Pubis (bone);
+      Mandible|lower jaw bone|jaw bones|jawbone|jaw bone|lower jaw|jaw; Maxilla|maxillary bone|upper jaw bone|upper jaw; Frontal bone; Parietal bone; Temporal bone; Occipital bone;
+      Sphenoid bone; Ethmoid bone; Nasal bone; Lacrimal bone; Zygomatic bone|zygomatic|zygoma|malar bone|malar|cheekbone|cheek bone; Palatine bone; Vomer;
+      Inferior nasal concha|turbinate; Hyoid bone|hyoid|hyoid; Malleus|hammer bone|malleus bone|hammer; Incus|anvil bone|incus bone|anvil; Stapes|stirrup bone|stapes bone|stirrup;
+      Atlas@Atlas (anatomy); Axis@Axis (anatomy); Scaphoid bone|navicular bone of the wrist|scaphoid; Lunate bone|lunate; Triquetral bone|triquetrum;
       Pisiform bone|pisiform; Trapezium@Trapezium (bone); Trapezoid bone|trapezoid; Capitate bone|capitate; Hamate bone|hamate;
-      Metacarpal|metacarpals@Metacarpal bones; Carpal|carpals|carpal bones|wrist bones@Carpal bones; Tarsal|tarsals|tarsal bones@Tarsus (skeleton); Phalanx|phalanges@Phalanx bone; Talus|ankle bone|astragalus@Talus bone; Calcaneus|heel bone;
-      Navicular bone|navicular; Cuboid bone|cuboid; Cuneiform bone|cuneiform|cuneiforms@Cuneiform bones; Metatarsal|metatarsals@Metatarsal bones;
-      Sesamoid bone|sesamoid; Skull|cranium`,
+      Metacarpal|hand bones|palm bones|metacarpals bones|metacarpals@Metacarpal bones; Carpal|hand wrist bones|carpals|carpal bones|wrist bones@Carpal bones; Tarsal|tarsals|tarsal bones@Tarsus (skeleton); Phalanx|finger bone|toe bone|finger bones|toe bones|phalanges bones|phalanges@Phalanx bone; Talus|ankle|ankle bones|ankle bone|astragalus@Talus bone; Calcaneus|calcaneum|heel|heel bone;
+      Navicular bone|foot navicular|navicular; Cuboid bone|cuboid; Cuneiform bone|cuneiform|cuneiforms@Cuneiform bones; Metatarsal|metatarsals@Metatarsal bones;
+      Sesamoid bone|sesamoid; Skull|skull bone|cranial bones|skullcap|cranium;
+      Cervical vertebrae|cervical vertebra|neck bones|neck vertebrae|cervical spine@Cervical vertebrae; Thoracic vertebrae|thoracic vertebra|thoracic spine|dorsal vertebrae@Thoracic vertebrae; Lumbar vertebrae|lumbar vertebra|lumbar spine|lower back bones@Lumbar vertebrae; Ossicles|ear bones|auditory ossicles|middle ear bones|ear ossicles@Ossicles; Xiphoid process|xiphisternum|xiphoid@Xiphoid process; Manubrium@Manubrium`,
     tryhard: ['Stapes'],
     legendary: ['Hyoid bone'],
     facts: {
@@ -85,7 +86,7 @@ module.exports = [
     strip: ['moon'],
     display: {},
     answers: `
-      Moon|the Moon|Luna@Moon; Phobos@Phobos (moon); Deimos@Deimos (moon);
+      Moon|Earth's moon|Earths moon|our moon|Chandrama|Chand|the Moon of Earth|the Moon|Luna@Moon; Phobos@Phobos (moon); Deimos@Deimos (moon);
       Io@Io (moon); Europa@Europa (moon); Ganymede@Ganymede (moon); Callisto@Callisto (moon); Amalthea@Amalthea (moon);
       Himalia@Himalia (moon); Elara@Elara (moon); Pasiphae@Pasiphae (moon); Sinope@Sinope (moon); Lysithea@Lysithea (moon);
       Carme@Carme (moon); Ananke@Ananke (moon); Leda@Leda (moon); Thebe@Thebe (moon); Adrastea@Adrastea (moon); Metis@Metis (moon);

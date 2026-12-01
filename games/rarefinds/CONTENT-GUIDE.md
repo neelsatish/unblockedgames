@@ -66,6 +66,12 @@ After a build, `bank-report.txt` lists every answer that "resolved to a differen
 
 Sizes: at least 25 answers per question, ideally 40 to 150. More valid answers is always better.
 
+## What players typed
+
+Both games log every rejected guess as `RAREFINDS_MISS {"q":..., "text":...}` or `POPQUIZ_MISS {...}` (question and
+text only, nothing about the player). Before a top-up, pull those lines from the Render logs: the guesses many players
+typed for the same question are the answers and aliases to add first.
+
 ## Checking
 
 `node games/rarefinds/check.js content/<file>.js` checks syntax, duplicates, ids, categories and that every answer

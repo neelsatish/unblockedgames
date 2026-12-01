@@ -88,6 +88,10 @@ function autoplay(c, style) {
 }
 
 async function main() {
+  // Names that merely contain a rude word are fine; the words themselves are not.
+  const { cleanName } = attach.internals;
+  for (const ok of ['Nazia', 'Nazir', 'Shital', 'Shitij', 'Grape', 'Trapeze', 'Scrapbook']) assert.equal(cleanName(ok), ok, `${ok} is a normal name`);
+  for (const bad of ['fuck', 'FuckBoy', 'sh1t'.replace('1', 'i'), 'N a z i', 'rape', 'f u c k']) assert.equal(cleanName(bad), 'Player', `${bad} is replaced`);
   const server = http.createServer();
   const io = new Server(server, { connectionStateRecovery: { maxDisconnectionDuration: 30000, skipMiddlewares: true } }); // as in server.js
   attach(io, { settingsOverride: FAST, reconnectMs: 1500 });
@@ -203,6 +207,20 @@ async function main() {
   const j2 = await q2.call('quick_play', { bracket: '1v1', token: q2.token, name: 'Q2' });
   assert.equal(j1.code, j2.code, 'second quick player joins the first room');
   await until(() => q1.room?.match?.status === 'QUESTION_PREPARATION' || q1.room?.match?.status === 'ROUND_ACTIVE', 6000, 'quick room auto-start');
+
+  // ---- quick play: a refresh while the countdown runs must not leave the room waiting forever ----
+  const k1 = client('K1'), k2 = client('K2');
+  await Promise.all([k1, k2].map((x) => new Promise((r) => x.s.on('connect', r))));
+  const kj = await k1.call('quick_play', { bracket: '1v1', token: k1.token, name: 'K1' });
+  await k2.call('quick_play', { bracket: '1v1', token: k2.token, name: 'K2' });
+  assert.ok(k2.room && k2.room.code === kj.code, 'second player in the same quick room');
+  k2.s.disconnect();
+  await until(() => k1.room.startsInMs === null && k1.room.members.some((m) => !m.connected), 3000, 'countdown paused while a player is away');
+  const k2b = client('K2', k2.token);
+  await new Promise((r) => k2b.s.on('connect', r));
+  assert.ok((await k2b.call('join_room', { code: kj.code, token: k2.token })).resumed, 'k2 reclaims the seat');
+  await until(() => k1.room.match, 8000, 'quick room starts again after the refresh');
+  for (const x of [k1, k2b]) x.s.close();
 
   // ---- a dropped connection that recovers keeps its seat past the reconnect window ----
   const r1 = client('R1'), r2 = client('R2');

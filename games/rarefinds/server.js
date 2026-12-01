@@ -339,7 +339,7 @@ module.exports = function attach(io) {
         addPlayer(socket, room, payload);
         return startRound(room);
       }
-      const avoid = new Set(Array.isArray(recent) ? recent.filter((x) => typeof x === 'string').slice(0, 60) : []);
+      const avoid = new Set(Array.isArray(recent) ? recent.filter((x) => typeof x === 'string').slice(0, 200) : []);
       const room = makeRoom(mode === 'party' ? 'party' : 'unlimited', socket.id, pickQuestions(Math.random, avoid), null);
       addPlayer(socket, room, payload);
       if (room.mode === 'unlimited') return startRound(room);
@@ -433,6 +433,8 @@ module.exports = function attach(io) {
       // Suggestions never reveal a tier, and after the buzzer only exact matches count.
       if (m.kind === 'suggest' && !late) return reply({ status: 'suggest', suggestion: q.answers[m.index].name });
       if (m.kind === 'ambiguous') return reply({ status: 'ambiguous' });
+      // Rejected guesses feed the weekly top-up: question and text only, nothing about the player.
+      if (m.kind === 'none' && !late && text.trim()) console.log('RAREFINDS_MISS ' + JSON.stringify({ q: q.id, text }));
       reply({ status: late ? 'closed' : 'none' });
     });
 

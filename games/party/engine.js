@@ -97,7 +97,9 @@ function newStats() {
 }
 
 // players: [{ id, name, avatar }] in seat order. questions: bank questions with `.index` built.
-function createMatch({ id, players, settings, questions, now, rng = Math.random, firstSeat }) {
+// playedAt: optional Map(questionId -> play order) shared across a room's matches, so a rematch avoids the last game's prompts.
+// onMiss: optional (questionId, text) callback for a rejected guess.
+function createMatch({ id, players, settings, questions, now, rng = Math.random, firstSeat, playedAt = new Map(), onMiss = null }) {
   const s = Object.freeze({ ...DEFAULTS, ...settings });
   if (players.length < s.minimumPlayers) throw new Error('not enough players');
   const m = {
@@ -109,7 +111,7 @@ function createMatch({ id, players, settings, questions, now, rng = Math.random,
       alive: true, connected: true, placement: null, attempts: 0, turnStartedAt: 0, stats: newStats(),
     })),
     phase: 'prep', phaseEndsAt: 0, startSeat: Number.isInteger(firstSeat) ? firstSeat : Math.floor(rng() * players.length),
-    question: null, questionInstance: 0, playedAt: new Map(), lastCategory: null,
+    question: null, questionInstance: 0, playedAt, playSeq: Math.max(0, ...playedAt.values()), onMiss, lastCategory: null,
     used: new Map(), history: [],
     holderSeat: -1, turnId: 0, fuseGeneration: 0, fuseStartedAt: 0, fuseDeadline: 0, dangerCuts: [], danger: 0,
     replies: new Map(), events: [], winnerId: null, startedAt: now, completedAt: null,
@@ -138,7 +140,7 @@ function presentQuestion(m, now) {
   const q = chooseQuestion(m.questions, aliveCount(m), m.playedAt, m.lastCategory, m.rng);
   m.questionInstance++;
   m.question = q;
-  m.playedAt.set(q.id, m.questionInstance);
+  m.playedAt.set(q.id, ++m.playSeq);
   m.lastCategory = q.category;
   m.used = new Map(); // answers may repeat across questions, never within one
   m.history = [];
@@ -313,6 +315,7 @@ function submitAnswer(m, pid, payload, now) {
   }
   if (r.kind === 'ambiguous') return { status: 'ambiguous' };
   p.stats.invalid++;
+  if (text.trim() && m.onMiss) m.onMiss(q.id, text);
   emit(m, 'answer_rejected', { playerId: p.id, reason: 'unknown', text });
   return remember(m, pl.submissionId, { status: 'unknown' });
 }

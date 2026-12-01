@@ -63,14 +63,14 @@ module.exports = [
     qualifier: 'The 28 states and 8 union territories as of 2024',
     closed: 36,
     answers: `
-      Andhra Pradesh|AP; Arunachal Pradesh; Assam; Bihar; Chhattisgarh|Chattisgarh; Goa; Gujarat; Haryana;
-      Himachal Pradesh|HP; Jharkhand; Karnataka; Kerala; Madhya Pradesh|MP; Maharashtra; Manipur; Meghalaya;
-      Mizoram; Nagaland; Odisha|Orissa; Punjab@Punjab, India; Rajasthan; Sikkim; Tamil Nadu|TN; Telangana;
-      Tripura; Uttar Pradesh|UP; Uttarakhand|Uttaranchal; West Bengal|WB;
-      Andaman and Nicobar Islands|Andaman and Nicobar|Andamans; Chandigarh;
-      Dadra and Nagar Haveli and Daman and Diu|Daman and Diu|Dadra and Nagar Haveli;
-      Delhi|New Delhi|NCT of Delhi; Jammu and Kashmir|J&K|Kashmir@Jammu and Kashmir (union territory); Ladakh; Lakshadweep;
-      Puducherry|Pondicherry@Puducherry (union territory)`,
+      Andhra Pradesh|Andhra|A.P.|AP; Arunachal Pradesh|Arunachal; Assam; Bihar|Behar; Chhattisgarh|Chhatisgarh|Chhattisgad|Chattisgarh; Goa; Gujarat; Haryana;
+      Himachal Pradesh|Himachal|H.P.|HP; Jharkhand|Jharkand; Karnataka|Karnatak|Mysore State; Kerala|Keralam; Madhya Pradesh|M.P.|MP; Maharashtra|Maharastra; Manipur; Meghalaya;
+      Mizoram; Nagaland; Odisha|Odissa|Udisha|Orissa; Punjab@Punjab, India; Rajasthan; Sikkim|Sikim; Tamil Nadu|Tamilnadu|T.N.|TN; Telangana|Telengana;
+      Tripura; Uttar Pradesh|U.P.|UP; Uttarakhand|Uttrakhand|Uttaranchal state|Uttaranchal; West Bengal|Bengal|W.B.|WB;
+      Andaman and Nicobar Islands|A&N Islands|Andaman & Nicobar|Andaman Islands|Nicobar Islands|Andaman and Nicobar|Andamans; Chandigarh;
+      Dadra and Nagar Haveli and Daman and Diu|DNHDD|Daman & Diu|Dadra & Nagar Haveli|Dadra and Nagar Haveli and Daman & Diu|Daman and Diu|Dadra and Nagar Haveli;
+      Delhi|National Capital Territory of Delhi|NCT|Dilli|New Delhi|NCT of Delhi; Jammu and Kashmir|J&K|Kashmir@Jammu and Kashmir (union territory); Ladakh; Lakshadweep|Laccadive Islands|Laccadives|Lakshadweep Islands;
+      Puducherry|Puduchery|Pondy|Pondicherry@Puducherry (union territory)`,
     legendary: ['Lakshadweep'],
   },
   {
@@ -80,13 +80,13 @@ module.exports = [
     qualifier: 'The 50 states (Washington, D.C. is not a state)',
     closed: 50,
     answers: `
-      Alabama; Alaska; Arizona; Arkansas; California; Colorado; Connecticut; Delaware; Florida;
-      Georgia@Georgia (U.S. state); Hawaii; Idaho; Illinois; Indiana; Iowa; Kansas; Kentucky; Louisiana;
-      Maine; Maryland; Massachusetts; Michigan; Minnesota; Mississippi; Missouri; Montana; Nebraska;
-      Nevada; New Hampshire; New Jersey; New Mexico; New York|New York State@New York (state); North Carolina;
-      North Dakota; Ohio; Oklahoma; Oregon; Pennsylvania; Rhode Island; South Carolina; South Dakota;
-      Tennessee; Texas; Utah; Vermont; Virginia; Washington|Washington State@Washington (state);
-      West Virginia; Wisconsin; Wyoming`,
+      Alabama|AL; Alaska|AK; Arizona|AZ; Arkansas|AR; California|CA|Cali; Colorado|CO; Connecticut|CT|Conn; Delaware|DE; Florida|FL;
+      Georgia|GA@Georgia (U.S. state); Hawaii; Idaho; Illinois|IL; Indiana; Iowa|IA; Kansas|KS; Kentucky|KY; Louisiana;
+      Maine; Maryland|MD; Massachusetts|MA|Mass; Michigan|MI; Minnesota|MN|Minn; Mississippi|MS|Miss; Missouri|MO; Montana|MT; Nebraska|NE;
+      Nevada|NV; New Hampshire|NH; New Jersey|NJ; New Mexico|NM; New York|NY|New York State@New York (state); North Carolina|NC;
+      North Dakota|ND; Ohio; Oklahoma; Oregon; Pennsylvania|PA|Penn; Rhode Island|RI; South Carolina|SC; South Dakota|SD;
+      Tennessee|TN; Texas|TX; Utah|UT; Vermont|VT; Virginia|VA; Washington|WA|Washington State@Washington (state);
+      West Virginia|WV; Wisconsin|WI|Wisc; Wyoming|WY`,
     legendary: ['Delaware'],
   },
   {

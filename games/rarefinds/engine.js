@@ -30,14 +30,22 @@ function rankFor(score) {
 }
 
 // Normalise for comparison. Keeps + and # so "C", "C++" and "C#" stay distinct.
+const FOLD = { 'ø': 'o', 'đ': 'd', 'ł': 'l', 'ð': 'd', 'æ': 'ae', 'œ': 'oe', 'þ': 'th', 'ß': 'ss', 'ı': 'i' };
+const NUMBER_WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 function normalize(s) {
+  // A symbol-only answer such as the rupee sign cleans down to nothing; keep it as typed so it can still match.
+  return clean(s) || String(s ?? '').normalize('NFKD').trim().toLowerCase();
+}
+function clean(s) {
   return String(s ?? '')
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
+    .replace(/[øđłðæœþßı]/g, (c) => FOLD[c])
     .replace(/&/g, ' and ')
     .replace(/['’‘`ʻʼ]/g, '')
     .replace(/[^a-z0-9+#]+/g, ' ')
+    .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g, (w) => NUMBER_WORDS[w])
     .trim()
     .replace(/^the /, '')
     .replace(/\s+/g, ' ');
@@ -115,7 +123,27 @@ function indexQuestion(q) {
     if (!byLen.has(n.length)) byLen.set(n.length, []);
     byLen.get(n.length).push([n, i]);
   }
-  return { exact, ambiguous, byLen, strip };
+  const squash = new Map(); // form without spaces -> answer index, -1 when two answers share it ("M2" for "M.2", "spiderman")
+  for (const [n, i] of exact) {
+    const k = n.replace(/ /g, '');
+    squash.set(k, squash.has(k) && squash.get(k) !== i ? -1 : i);
+  }
+  return { exact, ambiguous, byLen, strip, squash };
+}
+
+// Singular forms of the last word: "berries" -> "berry", "tomatoes" -> "tomato", "lions" -> "lion" (never "glass" -> "glas").
+const IRREGULAR = { geese: 'goose', mice: 'mouse', lice: 'louse', feet: 'foot', teeth: 'tooth', children: 'child', people: 'person', oxen: 'ox', cacti: 'cactus', fungi: 'fungus', dice: 'die' };
+function singulars(n) {
+  const cut = n.lastIndexOf(' ') + 1, head = n.slice(0, cut), last = n.slice(cut);
+  if (Object.hasOwn(IRREGULAR, last)) return [head + IRREGULAR[last]];
+  if (last.endsWith('men')) return [head + last.slice(0, -3) + 'man']; // "men", "women", "iron men"
+  if (n.length < 4 || !n.endsWith('s') || n.endsWith('ss')) return [];
+  const out = [n.slice(0, -1)];
+  if (n.endsWith('ies')) out.push(n.slice(0, -3) + 'y');
+  if (n.endsWith('es')) out.push(n.slice(0, -2));
+  if (n.endsWith('zzes')) out.push(n.slice(0, -3)); // quizzes
+  if (n.endsWith('ves')) out.push(n.slice(0, -3) + 'f', n.slice(0, -3) + 'fe'); // wolves, leaves, knives
+  return out;
 }
 
 // Returns { kind: 'match', index } | { kind: 'suggest', index } | { kind: 'ambiguous' } | { kind: 'none' }.
@@ -125,6 +153,14 @@ function matchAnswer(index, raw) {
   for (const form of [n0, index.strip(n0)]) {
     if (index.exact.has(form)) return { kind: 'match', index: index.exact.get(form) };
     if (index.ambiguous.has(form)) return { kind: 'ambiguous' };
+  }
+  // A plain plural of an answer counts ("lions", "tomatoes", "strawberries"); only tried after exact forms miss.
+  for (const form of singulars(n0)) {
+    if (index.exact.has(form)) return { kind: 'match', index: index.exact.get(form) };
+  }
+  for (const form of [n0, index.strip(n0)]) {
+    const i = index.squash.get(form.replace(/ /g, ''));
+    if (i >= 0) return { kind: 'match', index: i };
   }
   const n = index.strip(n0);
   const cap = allowedTypos(n.length);
