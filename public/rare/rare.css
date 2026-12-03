@@ -28,6 +28,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0E0D18; col
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
+/* Pixel scrollbars: square blocks in the panel colours, cyan on hover, gold while dragged */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--ink); box-shadow: inset 2px 0 0 #0E0D18; }
+::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--ink); box-shadow: inset 2px 2px 0 rgba(255,255,255,.16), inset -2px -2px 0 rgba(0,0,0,.35); }
+::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+::-webkit-scrollbar-thumb:active { background: var(--gold); }
+::-webkit-scrollbar-corner { background: var(--ink); }
+/* Firefox has no ::-webkit-scrollbar; in Chrome, scrollbar-color would switch the styles above off */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-color: var(--line) var(--ink); scrollbar-width: thin; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
