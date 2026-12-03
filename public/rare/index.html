@@ -32,6 +32,7 @@
       </div>
       <div class="menu-row small">
         <button id="open-how" class="pbtn pbtn-ghost">HOW TO PLAY</button>
+        <button id="open-wardrobe" class="pbtn pbtn-ghost">CHARACTER</button>
         <button id="open-settings" class="pbtn pbtn-ghost">SETTINGS</button>
       </div>
       <form id="join-form" class="join-row">
@@ -160,16 +161,15 @@
     <label class="field"><span>Name</span><input id="set-name" maxlength="20" autocomplete="nickname"></label>
     <label class="check"><input type="checkbox" id="set-sound"> Sound effects</label>
     <label class="check"><input type="checkbox" id="set-motion"> Reduce motion</label>
-    <label class="field"><span>Pet</span>
-      <span class="pet-row">
-        <select id="set-pet">
-          <option value="">No pet</option>
-          <option value="ollie">Ollie</option>
-          <option value="alfie">Alfie</option>
-        </select>
-        <img id="pet-preview" class="pet-preview" alt="" width="32" height="35" hidden>
-      </span>
-    </label>
+    <form method="dialog"><button class="pbtn pbtn-primary">DONE</button></form>
+  </dialog>
+
+  <dialog id="wardrobe" class="panel dlg dlg-wide">
+    <h2 class="ptitle">CHARACTER</h2>
+    <h3 class="sec">PLAYER</h3>
+    <div id="char-grid" class="pick-grid" role="radiogroup" aria-label="Player character"></div>
+    <h3 class="sec">PET</h3>
+    <div id="pet-grid" class="pick-grid" role="radiogroup" aria-label="Pet"></div>
     <form method="dialog"><button class="pbtn pbtn-primary">DONE</button></form>
   </dialog>
 

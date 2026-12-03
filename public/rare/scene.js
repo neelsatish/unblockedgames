@@ -311,7 +311,7 @@
   const fireflies = Array.from({ length: 14 }, () => ({ x: R() * 400, y: R() * 30, p: R() * 6.28, s: 0.3 + R() * 0.5 }));
 
   // ---------- mascot ----------
-  // Placeholder pixel student (16x16). Swap it by putting a cut-out image at /rare/mascot.png.
+  // Classic pixel student (16x16), shown when no character sprite is chosen.
   const KID = [
     '......3333......',
     '.....333333.....',
@@ -332,34 +332,57 @@
   ];
   const KID_PAL = { 3: '#2B1B12', a: '#C98A5E', e: '#1B1B2F', w: '#A9C6EE', b: '#E8641E', n: '#1F2A5C', r: '#E8641E', k: '#111111' };
   const GOLD_PAL = { 3: '#7A5200', a: '#FFD54F', e: '#3A2600', w: '#FFF3B0', b: '#FFB300', n: '#E09A00', r: '#FFE082', k: '#8A6000' };
-  let customMascot = null;
-  const img = new Image();
-  img.onload = () => {
-    // A ready-made pixel sprite (48 px tall or less) is used as is; a bigger photo is shrunk to sprite size.
-    if (img.height <= 48) {
-      customMascot = img;
-      return;
-    }
-    const h = 22, w = Math.max(8, Math.round((img.width / img.height) * h));
-    const off = document.createElement('canvas');
-    off.width = w;
-    off.height = h;
-    const o = off.getContext('2d');
-    o.imageSmoothingEnabled = true;
-    o.drawImage(img, 0, 0, w, h);
-    customMascot = off;
-  };
-  img.src = '/rare/mascot.png';
+  // ---------- character and pet ----------
+  // The player character is a sprite image, or the classic pixel kid above when src is empty.
+  // A load that finishes after a newer choice is ignored, so quick swaps never show the wrong one.
+  let customMascot = null, charToken = 0;
+  function setCharacter(src) {
+    const token = ++charToken;
+    customMascot = null;
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      if (token !== charToken) return;
+      // A ready-made pixel sprite (48 px tall or less) is used as is; a bigger photo is shrunk to sprite size.
+      if (img.height <= 48) {
+        customMascot = img;
+        return;
+      }
+      const h = 22, w = Math.max(8, Math.round((img.width / img.height) * h));
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const o = off.getContext('2d');
+      o.imageSmoothingEnabled = true;
+      o.drawImage(img, 0, 0, w, h);
+      customMascot = off;
+    };
+    img.src = src;
+  }
+  setCharacter('/rare/mascot.png');
 
-  // ---------- pet ----------
-  // An equipped pet trots behind the mascot. Sprites live in /rare/pets/ (made by games/rarefinds/art/make_characters.py).
-  let pet = null;
+  // An equipped pet trots behind the character. Sprites live in /rare/pets/ (made by games/rarefinds/art/make_characters.py).
+  let pet = null, petToken = 0;
   function setPet(src) {
+    const token = ++petToken;
     pet = null;
     if (!src) return;
     const p = new Image();
-    p.onload = () => { if (p.src.endsWith(src)) pet = p; };
+    p.onload = () => { if (token === petToken) pet = p; };
     p.src = src;
+  }
+
+  // The classic kid as a picture, for the character picker.
+  function classicPreview() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 16;
+    const o = c.getContext('2d');
+    KID.forEach((row, r) => [...row].forEach((k, col) => {
+      if (k === '.') return;
+      o.fillStyle = KID_PAL[k];
+      o.fillRect(col, r, 1, 1);
+    }));
+    return c.toDataURL();
   }
 
   function drawKid(x, y, angle, pal, squash) {
@@ -990,7 +1013,9 @@
       ctx.globalAlpha = 1;
     }
     if (pet) {
-      const px = mascotScreenX - 31;
+      const half = customMascot ? Math.ceil(customMascot.width / 2) : 8; // keep a small gap whatever the character's width
+      let px = mascotScreenX - half - 3 - Math.ceil(pet.width / 2);
+      if (px - pet.width / 2 < 0) px = mascotScreenX + half + 3 + Math.ceil(pet.width / 2); // narrow phones: walk alongside on the right
       const hop = moving && !F.still ? Math.round(Math.abs(Math.sin(now / 90)) * 3) : bob;
       ctx.globalAlpha = 0.22 + 0.1 * F.sunUp;
       rect(px - 8, base + 6, 16, 2, '#0B1020');
@@ -1011,7 +1036,7 @@
   requestAnimationFrame(frame);
 
   window.Scene = {
-    travel, setMood, jump, setPet, MAX_M, ZONE_M, ZONES,
+    travel, setMood, jump, setCharacter, setPet, classicPreview, MAX_M, ZONE_M, ZONES,
     get metres() { return S.metres; },
     zoneAt: (m) => ZONES[Math.min(ZONES.length - 1, Math.floor(m / ZONE_M))],
     clearGolden: () => (S.golden = false),

@@ -46,15 +46,53 @@
   const colorNow = () => localStorage.getItem('dd-color') || '#7C3AED';
   const applyMotion = () => document.documentElement.classList.toggle('reduce-motion', settings.motion);
   applyMotion();
-  // equipped pet (cosmetic, this device only)
-  const PETS = { ollie: '/rare/pets/ollie.png', alfie: '/rare/pets/alfie.png' };
-  const applyPet = () => {
-    const src = PETS[store.get('rf-pet', '')] || '';
-    Scene.setPet(src);
-    $('pet-preview').hidden = !src;
-    if (src) $('pet-preview').src = src;
+  // ---------- character and pet (cosmetic, saved on this device) ----------
+  // src '' means the classic pixel kid (characters) or no pet (pets).
+  const CHARACTERS = [
+    { id: 'mascot', name: 'Mascot', src: '/rare/mascot.png' },
+    { id: 'classic', name: 'Classic', src: '' },
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `person${n}`, name: `Player ${n}`, src: `/rare/characters/person${n}.png` })),
+  ];
+  const PETS = [
+    { id: '', name: 'No pet', src: '' },
+    { id: 'ollie', name: 'Ollie', src: '/rare/pets/ollie.png' },
+    { id: 'alfie', name: 'Alfie', src: '/rare/pets/alfie.png' },
+  ];
+  const chosen = (list, key, d) => list.find((c) => c.id === store.get(key, d)) || list.find((c) => c.id === d);
+  const applyLook = () => {
+    Scene.setCharacter(chosen(CHARACTERS, 'rf-char', 'mascot').src);
+    Scene.setPet(chosen(PETS, 'rf-pet', '').src);
   };
-  applyPet();
+  applyLook();
+  function renderPicker(grid, list, key, d) {
+    const now = chosen(list, key, d).id;
+    grid.replaceChildren();
+    for (const c of list) {
+      const b = el('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(c.id === now));
+      const src = c.src || (key === 'rf-char' ? Scene.classicPreview() : '');
+      if (src) {
+        const img = el('img');
+        img.alt = '';
+        img.onload = () => (img.style.width = `${img.naturalWidth * (img.naturalWidth <= 16 ? 4 : 2)}px`);
+        img.src = src;
+        b.append(img);
+      } else {
+        b.append(el('span', 'pick-none', '—'));
+      }
+      b.append(el('span', 'pn', c.name));
+      b.onclick = () => {
+        sfx('click');
+        store.set(key, c.id);
+        applyLook();
+        renderPicker(grid, list, key, d);
+        grid.querySelector('[aria-checked="true"]').focus();
+      };
+      grid.append(b);
+    }
+  }
 
   // ---------- sound (synthesised, nothing to download) ----------
   let audio;
@@ -207,11 +245,16 @@
     tt.append(tr);
   }
   $('open-how').onclick = () => $('how').showModal();
+  $('open-wardrobe').onclick = () => {
+    unlock();
+    renderPicker($('char-grid'), CHARACTERS, 'rf-char', 'mascot');
+    renderPicker($('pet-grid'), PETS, 'rf-pet', '');
+    $('wardrobe').showModal();
+  };
   $('open-settings').onclick = () => {
     $('set-name').value = nameNow();
     $('set-sound').checked = settings.sound;
     $('set-motion').checked = settings.motion;
-    $('set-pet').value = PETS[store.get('rf-pet', '')] ? store.get('rf-pet', '') : '';
     $('settings').showModal();
   };
   $('set-name').onchange = (e) => localStorage.setItem('dd-name', e.target.value.trim().slice(0, 20));
@@ -224,10 +267,6 @@
     settings.motion = e.target.checked;
     store.set('rf-motion', settings.motion);
     applyMotion();
-  };
-  $('set-pet').onchange = (e) => {
-    store.set('rf-pet', e.target.value);
-    applyPet();
   };
   const syncMute = () => $('mute').classList.toggle('off', !settings.sound);
   $('mute').onclick = () => {
