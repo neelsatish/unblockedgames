@@ -1138,6 +1138,7 @@
         ['Rarest answer', s.best ? `${s.best.answer} (+${s.best.points})` : '-'],
       ];
       ul.innerHTML = items.map(([k, v]) => `<li>${esc(k)}<b>${esc(v)}</b></li>`).join('');
+      window.Badges?.record('pop-game', { place: mine.placement, players: m.results.length, accepted: s.accepted, heartsEarned: s.heartsEarned, heartsLost: s.heartsLost, fastestMs: s.fastestMs, rarePlus: (s.tierCounts.rare || 0) + (s.tierCounts.deep || 0) + (s.tierCounts.legendary || 0) }, `pop:${m.matchId}`);
     } else ul.innerHTML = '<li>You watched this game.</li>';
     $('report-q').innerHTML = questionsSeen.map((q) => `<option value="${esc(q.id)}">${esc(q.prompt)}</option>`).join('');
     $('again').textContent = isHost() && !room.quick ? 'PLAY AGAIN' : room.quick ? 'STAY FOR THE NEXT GAME' : "I'M IN FOR THE NEXT GAME";

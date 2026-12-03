@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js && node games/rarefinds/engine.test.js && node games/party/engine.test.js && node games/party/multi.test.js",
+    "test": "node test.js && node games/rarefinds/engine.test.js && node games/party/engine.test.js && node games/party/multi.test.js && node public/badges/badges.test.js",
     "build:rarefinds": "node games/rarefinds/build.js",
     "rarefinds:games": "node games/rarefinds/make-games.js --add 7",
     "rarefinds:check": "node games/rarefinds/check.js"

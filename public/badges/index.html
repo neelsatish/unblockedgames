@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Badges (test) · Neel's Unblocked Games</title>
+  <meta name="theme-color" content="#7C3AED">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1F1A3D; --ink-soft: #5B5578; --primary: #7C3AED; --primary-dark: #5B21B6; --good: #15803D; --bad: #B91C1C;
+      --shade: 76, 29, 149;
+      --out: 0 18px 32px -14px rgba(var(--shade), .38), 0 4px 10px -4px rgba(var(--shade), .16);
+      --in: inset 0 -7px 14px rgba(var(--shade), .09), inset 0 7px 12px rgba(255, 255, 255, .95);
+      --well: inset 4px 4px 10px rgba(var(--shade), .13), inset -4px -4px 10px rgba(255, 255, 255, .85);
+      --head: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+      --ease: cubic-bezier(.34, 1.56, .64, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 36px 20px 60px; color: var(--ink);
+      font: 500 16px/1.5 'DM Sans', 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      background: radial-gradient(420px 320px at 8% 6%, #E4D9FF 0%, transparent 70%), radial-gradient(380px 300px at 96% 18%, #FFE1D6 0%, transparent 70%), #F6F2FF;
+    }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+    .wrap { width: min(980px, 100%); margin: 0 auto; display: grid; gap: 26px; }
+    .back { justify-self: start; color: var(--primary-dark); font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 14px; }
+    .back:hover { background: #EFE8FF; }
+    .card { background: linear-gradient(160deg, #FFFFFF 0%, #FBF8FF 100%); border-radius: 28px; box-shadow: var(--out), var(--in); }
+    header.card { padding: 24px 26px; display: grid; gap: 14px; }
+    h1 { font-family: var(--head); font-weight: 900; font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -1px; line-height: 1.1; margin: 0; color: var(--primary); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .chip { font: 900 .8rem/1 var(--head); letter-spacing: 1px; color: #78350F; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg, #FFE066, #FACC15); box-shadow: inset 0 -3px 6px rgba(161, 98, 7, .25), inset 0 3px 5px rgba(255, 255, 255, .7); }
+    .intro { margin: 0; color: var(--ink-soft); }
+    .meter { height: 14px; border-radius: 999px; box-shadow: var(--well); background: #F1ECFC; overflow: hidden; }
+    .meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #9D6BFF, var(--primary)); transition: width 500ms var(--ease); }
+    .count { font-weight: 700; }
+    .tools { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 16px; min-height: 44px; padding: 8px 16px; font-family: var(--head); font-weight: 800; cursor: pointer; background: #F1ECFC; color: var(--primary-dark); box-shadow: 0 8px 14px -8px rgba(var(--shade), .5), inset 0 -3px 6px rgba(var(--shade), .12), inset 0 3px 5px #fff; transition: transform 200ms var(--ease); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(1px) scale(.98); }
+    .btn[aria-pressed="true"] { background: linear-gradient(180deg, #7C3AED, #6D28D9); color: #fff; box-shadow: 0 10px 18px -8px rgba(109, 40, 217, .7), inset 0 -4px 8px rgba(46, 16, 101, .35), inset 0 4px 6px rgba(255, 255, 255, .3); }
+    h2 { font-family: var(--head); font-weight: 900; font-size: 1.6rem; letter-spacing: -.5px; margin: 0 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 42vw), 1fr)); gap: 18px; }
+    .badge { padding: 16px; display: grid; justify-items: center; text-align: center; gap: 6px; }
+    .pic { position: relative; width: 132px; height: 132px; }
+    .pic img { width: 100%; height: 100%; display: block; transition: filter 300ms ease, transform 300ms var(--ease); }
+    .badge.locked .pic img { filter: grayscale(1) contrast(.9) opacity(.75); }
+    .badge:not(.locked):hover .pic img { transform: rotate(-4deg) scale(1.05); }
+    .lock { position: absolute; right: 2px; bottom: 2px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 6px 10px -4px rgba(var(--shade), .45), inset 0 -3px 5px rgba(var(--shade), .12); }
+    .lock svg { width: 22px; height: 22px; fill: none; stroke: var(--primary-dark); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: }
+    .badge:not(.locked) .lock { display: none; }
+    .name { font-family: var(--head); font-weight: 900; font-size: 1.15rem; line-height: 1.2; }
+    .task { color: var(--ink-soft); font-size: .92rem; line-height: 1.4; min-height: 2.6em; }
+    .prog { width: 100%; display: grid; gap: 4px; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
+    .prog .meter { height: 10px; }
+    .done { color: var(--good); font-weight: 700; font-size: .85rem; }
+    .riddles { padding: 22px 24px; display: grid; gap: 16px; }
+    .riddle { display: grid; gap: 8px; }
+    .riddle p { margin: 0; font-weight: 500; }
+    .riddle form { display: flex; gap: 10px; }
+    .riddle input { flex: 1; width: 0; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 16px; background: #F1ECFC; box-shadow: var(--well); }
+    .riddle input:focus { background: #fff; }
+    .riddle .msg { min-height: 1.4em; margin: 0; font-weight: 700; font-size: .9rem; }
+    .riddle .msg.no { color: var(--bad); }
+    .riddle .msg.yes { color: var(--good); }
+    @media (max-width: 520px) {
+      .grid { gap: 12px; } .badge { padding: 12px 10px; } .pic { width: 92px; height: 92px; }
+      .name { font-size: 1rem; } .task { font-size: .82rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" href="/">&larr; Back to the arcade</a>
+    <header class="card">
+      <h1>Badges <span class="chip">TEST</span></h1>
+      <p class="intro">Every badge is a friend's face. Play the games and solve the puzzles to unlock them. Progress is saved in this browser only.</p>
+      <div class="count" id="count"></div>
+      <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+      <div class="tools">
+        <button class="btn" id="preview" type="button" aria-pressed="false">Show all badges (test)</button>
+        <button class="btn" id="reset" type="button">Reset my progress</button>
+      </div>
+    </header>
+
+    <section class="card riddles" aria-labelledby="puz">
+      <h2 id="puz">Puzzles</h2>
+      <div id="riddles"></div>
+    </section>
+
+    <div id="groups" class="wrap"></div>
+  </main>
+
+  <script src="badges.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    let preview = location.hash === '#all'; // #all opens with every badge shown (test)
+
+    function render() {
+      const s = Badges.state();
+      const got = Badges.LIST.filter((b) => s.unlocked[b.id]).length;
+      $('count').textContent = `${got} of ${Badges.LIST.length} unlocked`;
+      $('bar').style.width = `${(100 * got) / Badges.LIST.length}%`;
+      const box = $('groups');
+      box.replaceChildren();
+      const groups = [...new Set(Badges.LIST.map((b) => b.group))];
+      for (const g of groups) {
+        const sec = el('section');
+        sec.append(el('h2', '', g));
+        const grid = el('div', 'grid');
+        for (const b of Badges.LIST.filter((x) => x.group === g)) {
+          const open = preview || !!s.unlocked[b.id];
+          const card = el('article', 'card badge' + (open ? '' : ' locked') + (b.secret ? ' secret' : ''));
+          const pic = el('div', 'pic');
+          const img = new Image(); img.src = b.pic; img.alt = open ? b.name : 'Locked badge'; img.loading = 'lazy'; img.width = img.height = 132;
+          const lock = el('div', 'lock'); lock.innerHTML = LOCK;
+          pic.append(img, lock);
+          const now = Math.min(b.now(s), b.goal);
+          card.append(pic, el('div', 'name', open ? b.name : '???'), el('div', 'task', b.text));
+          if (s.unlocked[b.id]) card.append(el('div', 'done', 'Unlocked ' + new Date(s.unlocked[b.id]).toLocaleDateString()));
+          else {
+            const p = el('div', 'prog');
+            const m = el('div', 'meter'); const i = el('i'); i.style.width = `${(100 * now) / b.goal}%`; m.append(i);
+            p.append(m, el('span', '', b.secret ? 'Find it to unlock' : `${now} / ${b.goal}`));
+            card.append(p);
+          }
+          grid.append(card);
+        }
+        sec.append(grid);
+        box.append(sec);
+      }
+    }
+
+    function renderRiddles() {
+      const s = Badges.state();
+      const box = $('riddles');
+      box.replaceChildren();
+      Object.entries(Badges.RIDDLES).forEach(([id, r], n) => {
+        const wrap = el('div', 'riddle');
+        wrap.append(el('p', '', `${n + 1}. ${r.q}`));
+        const msg = el('p', 'msg');
+        if (s.counts[id]) { msg.className = 'msg yes'; msg.textContent = 'Solved!'; wrap.append(msg); box.append(wrap); return; }
+        const f = el('form');
+        const inp = el('input'); inp.placeholder = 'Your answer'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', `Answer to riddle ${n + 1}`);
+        const go = el('button', 'btn', 'Check'); go.type = 'submit';
+        f.append(inp, go);
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          if (Badges.solve(id, inp.value)) { renderRiddles(); render(); }
+          else { msg.className = 'msg no'; msg.textContent = 'Not quite. Try again.'; }
+        };
+        wrap.append(f, msg);
+        box.append(wrap);
+      });
+    }
+
+    $('preview').onclick = () => { preview = !preview; $('preview').setAttribute('aria-pressed', preview); render(); };
+    $('reset').onclick = () => { if (confirm('Reset all badge progress in this browser?')) { Badges.reset(); renderRiddles(); render(); } };
+    $('preview').setAttribute('aria-pressed', preview);
+    renderRiddles();
+    render();
+  </script>
+</body>
+</html>

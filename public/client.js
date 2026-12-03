@@ -142,12 +142,16 @@ socket.on('choices', (c) => {
 });
 socket.on('correct', ({ points }) => {
   sound('correct');
+  window.Badges?.record('doodle-guess');
   addMsg({ kind: 'good', text: `You guessed it! +${points}` });
 });
 socket.on('chat', (m) => {
   addMsg(m);
   if (m.kind === 'join') sound('join');
-  if (m.kind === 'good' && state?.drawerId === state?.you) sound('pop');
+  if (m.kind === 'good' && state?.drawerId === state?.you) {
+    sound('pop');
+    window.Badges?.record('doodle-drawn');
+  }
 });
 
 function onTransition(prev, s) {
@@ -159,6 +163,8 @@ function onTransition(prev, s) {
     if (s.state === 'end') {
       sound('win');
       confetti();
+      const ranked = [...s.players].sort((a, b) => b.score - a.score);
+      window.Badges?.record('doodle-game', { place: ranked.findIndex((p) => p.id === s.you) + 1, players: ranked.length });
     }
     if (s.state === 'choosing' && prev.state === 'lobby') sound('start');
   }
@@ -762,3 +768,6 @@ function confetti() {
 }
 
 redraw();
+
+// Badges (test) secret: tapping the 'Games' word in the title counts toward a hidden badge.
+document.querySelector('.logo span')?.addEventListener('click', () => window.Badges?.record('logo-tap'));

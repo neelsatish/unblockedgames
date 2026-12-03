@@ -693,6 +693,8 @@
       const prev = store.get(gameKey(state.gameNo), null);
       if (!prev || mine.score > prev.score) store.set(gameKey(state.gameNo), { score: mine.score, rank: mine.rank.tier });
     }
+    // badges (test): once per finished run, even if the results screen re-renders
+    window.Badges?.record('rare-run', { mode: state.mode, score: mine.score, tiers: mine.log.map((l) => l.tier), perfect: !!mine.rank.perfect, players: f.players.length, place: [...f.players].sort((a, b) => b.score - a.score).findIndex((p) => p.id === state.you) + 1 }, `rare:${state.code || ''}:${state.mode}:${state.dayNumber || state.gameNo || ''}:${mine.score}:${mine.log.map((l) => l.typed || '').join('|')}`);
     $('share').onclick = () => share(mine);
     const nextGame = state.mode === 'game' && state.gameNo < (meta?.games || 0) ? state.gameNo + 1 : null;
     $('again').textContent = nextGame ? `PLAY GAME #${nextGame}` : 'PLAY UNLIMITED';
