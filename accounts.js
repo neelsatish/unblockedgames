@@ -46,7 +46,7 @@ function memoryStore() {
 
 function pgStore(url) {
   const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000 });
+  const pool = new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 20000, idleTimeoutMillis: 30000 });
   pool.on('error', (err) => console.error('accounts: idle database connection dropped:', err.message)); // without this, Neon closing an idle connection crashes the server
   const q = (text, params) => pool.query(text, params);
   const row = (r) => r.rows[0] || null;
@@ -102,8 +102,17 @@ function cleanProgress(p) {
 module.exports = function accounts(app, store = pickStore()) {
   const router = express.Router();
   const names = new Set(); // registered usernames (lower case), so guests can't play under them
-  const ready = store ? store.init().then(() => store.allKeys()).then((keys) => keys.forEach((k) => names.add(k))) : Promise.resolve();
-  ready.catch((err) => console.error('accounts: database not ready:', err.message));
+  // Connect on start, and try again on the next request if that failed (a sleeping Neon database can miss the first try).
+  let readyP = null;
+  const ready = () => readyP || (readyP = !store ? Promise.resolve() : store.init()
+    .then(() => store.allKeys())
+    .then((keys) => keys.forEach((k) => names.add(k)))
+    .catch((err) => {
+      readyP = null;
+      console.error('accounts: database not ready:', err.message);
+      throw err;
+    }));
+  ready().catch(() => {});
   const attempts = new Map(); // bucket -> recent times; a whole class shares one school IP, so only failures and sign-ups count
 
   router.use(express.json({ limit: '32kb' }));
@@ -111,7 +120,7 @@ module.exports = function accounts(app, store = pickStore()) {
     if (!store && req.method === 'GET' && req.path === '/me') return res.json({ user: null, off: true }); // quiet check for pages
     if (!store) return res.status(503).json({ error: 'Accounts are not switched on yet.' });
     if (req.method !== 'GET' && !req.is('application/json')) return res.status(415).json({ error: 'Send JSON.' }); // blocks form-based CSRF
-    ready.then(() => next(), () => res.status(503).json({ error: 'Accounts are not available right now.' }));
+    ready().then(() => next(), () => res.status(503).json({ error: 'Accounts are not available right now.' }));
   });
   const wrap = (fn) => (req, res) => fn(req, res).catch((err) => {
     console.error('accounts error:', err);
@@ -210,7 +219,7 @@ module.exports = function accounts(app, store = pickStore()) {
   const socketAuth = (socket, next) => {
     const token = store && cookieToken(socket.handshake.headers.cookie);
     if (!token) return next();
-    ready.then(() => store.sessionUser(sha(token)))
+    ready().then(() => store.sessionUser(sha(token)))
       .then((u) => { if (u) socket.data.account = { id: u.id, name: u.name }; })
       .catch(() => {})
       .then(() => next());

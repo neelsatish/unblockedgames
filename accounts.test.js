@@ -71,5 +71,18 @@ const accounts = require('./accounts');
   for (let i = 0; i < 15; i++) assert.strictEqual((await call('POST', '/login', { username: 'sam_k', password: 'secret1' })).status, 200, 'correct logins never count');
 
   server.close();
+
+  // A database that misses the first connection (asleep, slow network) is retried on the next request.
+  const flaky = accounts.memoryStore();
+  let fails = 1;
+  const realInit = flaky.init;
+  flaky.init = async () => { if (fails-- > 0) throw new Error('connection timeout'); return realInit(); };
+  const app2 = express();
+  accounts(app2, flaky);
+  const server2 = http.createServer(app2).listen(0);
+  await new Promise((ok) => setTimeout(ok, 20));
+  const r = await fetch(`http://localhost:${server2.address().port}/api/me`);
+  assert.strictEqual(r.status, 200, 'accounts recover after a failed first connection');
+  server2.close();
   console.log('accounts: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });
