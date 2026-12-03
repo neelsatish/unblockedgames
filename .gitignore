@@ -4,3 +4,5 @@ games/rarefinds/build.log
 .env.local
 .env.*.local
 .neon
+# Photos of real people for character sprites stay local
+games/rarefinds/art/photos/
