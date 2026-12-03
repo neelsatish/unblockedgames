@@ -311,7 +311,7 @@
   const fireflies = Array.from({ length: 14 }, () => ({ x: R() * 400, y: R() * 30, p: R() * 6.28, s: 0.3 + R() * 0.5 }));
 
   // ---------- mascot ----------
-  // Classic pixel student (16x16), shown when no character sprite is chosen.
+  // Pixel student (16x16), shown only while a character sprite is loading or if it fails to load.
   const KID = [
     '......3333......',
     '.....333333.....',
@@ -333,7 +333,7 @@
   const KID_PAL = { 3: '#2B1B12', a: '#C98A5E', e: '#1B1B2F', w: '#A9C6EE', b: '#E8641E', n: '#1F2A5C', r: '#E8641E', k: '#111111' };
   const GOLD_PAL = { 3: '#7A5200', a: '#FFD54F', e: '#3A2600', w: '#FFF3B0', b: '#FFB300', n: '#E09A00', r: '#FFE082', k: '#8A6000' };
   // ---------- character and pet ----------
-  // The player character is a sprite image, or the classic pixel kid above when src is empty.
+  // The player character is a sprite image (the pixel kid above stands in until it loads).
   // A load that finishes after a newer choice is ignored, so quick swaps never show the wrong one.
   let customMascot = null, charToken = 0;
   function setCharacter(src) {
@@ -370,19 +370,6 @@
     const p = new Image();
     p.onload = () => { if (token === petToken) pet = p; };
     p.src = src;
-  }
-
-  // The classic kid as a picture, for the character picker.
-  function classicPreview() {
-    const c = document.createElement('canvas');
-    c.width = c.height = 16;
-    const o = c.getContext('2d');
-    KID.forEach((row, r) => [...row].forEach((k, col) => {
-      if (k === '.') return;
-      o.fillStyle = KID_PAL[k];
-      o.fillRect(col, r, 1, 1);
-    }));
-    return c.toDataURL();
   }
 
   function drawKid(x, y, angle, pal, squash) {
@@ -1036,7 +1023,7 @@
   requestAnimationFrame(frame);
 
   window.Scene = {
-    travel, setMood, jump, setCharacter, setPet, classicPreview, MAX_M, ZONE_M, ZONES,
+    travel, setMood, jump, setCharacter, setPet, MAX_M, ZONE_M, ZONES,
     get metres() { return S.metres; },
     zoneAt: (m) => ZONES[Math.min(ZONES.length - 1, Math.floor(m / ZONE_M))],
     clearGolden: () => (S.golden = false),

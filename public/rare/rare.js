@@ -47,11 +47,11 @@
   const applyMotion = () => document.documentElement.classList.toggle('reduce-motion', settings.motion);
   applyMotion();
   // ---------- character and pet (cosmetic, saved on this device) ----------
-  // src '' means the classic pixel kid (characters) or no pet (pets).
+  // A pet with src '' means no pet.
   const CHARACTERS = [
-    { id: 'mascot', name: 'Mascot', src: '/rare/mascot.png' },
-    { id: 'classic', name: 'Classic', src: '' },
-    ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `person${n}`, name: `Player ${n}`, src: `/rare/characters/person${n}.png` })),
+    { id: 'mascot', name: 'Rushill', src: '/rare/mascot.png' },
+    ...[['aryaveer-one', 'Aryaveer One'], ['ujaan', 'Ujaan'], ['bhavit', 'Bhavit'], ['neel', 'Neel'], ['reyansh', 'Reyansh'], ['ashray', 'Ashray'], ['aryaveer-two', 'Aryaveer Two']]
+      .map(([id, name]) => ({ id, name, src: `/rare/characters/${id}.png` })),
   ];
   const PETS = [
     { id: '', name: 'No pet', src: '' },
@@ -72,12 +72,11 @@
       b.type = 'button';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(c.id === now));
-      const src = c.src || (key === 'rf-char' ? Scene.classicPreview() : '');
-      if (src) {
+      if (c.src) {
         const img = el('img');
         img.alt = '';
-        img.onload = () => (img.style.width = `${img.naturalWidth * (img.naturalWidth <= 16 ? 4 : 2)}px`);
-        img.src = src;
+        img.onload = () => (img.style.width = `${img.naturalWidth * 2}px`);
+        img.src = c.src;
         b.append(img);
       } else {
         b.append(el('span', 'pick-none', '—'));

@@ -8,14 +8,14 @@ People: python games/rarefinds/art/make_characters.py PHOTO --box X,Y,W,H --name
   is 32x47 and saved as public/rare/characters/NAME.png; sheet.png beside it
   shows the mascot and every character. The characters were made with:
 
-    person1  --box 90,80,630,680
-    person2  --box 30,25,305,375
-    person3  --box 0,0,340,510
-    person4  --box 35,45,270,310 --colour 0.7
-    person5  --box 25,22,43,53 --colour 0.85
-    person6  --box 26,18,44,52 --colour 0.7
-    person7  --box 94,126,88,84 --no-stretch --tint 1.35,1.08,0.82 --gamma 1.1
-  (photo games/rarefinds/art/photos/personN.png, --name personN)
+    aryaveer-one  --box 90,80,630,680
+    ujaan         --box 30,25,305,375
+    bhavit        --box 0,0,340,510
+    neel          --box 35,45,270,310 --colour 0.7
+    reyansh       --box 25,22,43,53 --colour 0.85
+    ashray        --box 26,18,44,52 --colour 0.7
+    aryaveer-two  --box 94,126,88,84 --no-stretch --tint 1.35,1.08,0.82 --gamma 1.1
+  (photo games/rarefinds/art/photos/NAME.png, --name NAME)
 
 Pets: face on a small fur body, saved to public/rare/pets/NAME.png:
 
@@ -272,7 +272,9 @@ def main():
         check(img, args.name)
         img.save(os.path.join(OUT, args.name + '.png'))
         print('wrote characters/' + args.name + '.png')
-    made = sorted((f for f in os.listdir(OUT) if f.endswith('.png') and f != 'sheet.png'), key=lambda f: (len(f), f))
+    order = ['aryaveer-one', 'ujaan', 'bhavit', 'neel', 'reyansh', 'ashray', 'aryaveer-two']  # as in the picker, after the mascot
+    made = sorted((f for f in os.listdir(OUT) if f.endswith('.png') and f != 'sheet.png'),
+                  key=lambda f: (order.index(f[:-4]) if f[:-4] in order else len(order), f))
     mascot = Image.open(os.path.join(RARE, 'mascot.png')).convert('RGBA')
     sheet([mascot] + [Image.open(os.path.join(OUT, f)).convert('RGBA') for f in made]).save(os.path.join(OUT, 'sheet.png'))
     print('sheet.png:', 'mascot', *made)
