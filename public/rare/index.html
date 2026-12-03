@@ -160,6 +160,15 @@
     <label class="field"><span>Name</span><input id="set-name" maxlength="20" autocomplete="nickname"></label>
     <label class="check"><input type="checkbox" id="set-sound"> Sound effects</label>
     <label class="check"><input type="checkbox" id="set-motion"> Reduce motion</label>
+    <label class="field"><span>Pet</span>
+      <span class="pet-row">
+        <select id="set-pet">
+          <option value="">No pet</option>
+          <option value="dog">Dog</option>
+        </select>
+        <img id="pet-preview" class="pet-preview" alt="" width="26" height="28" hidden>
+      </span>
+    </label>
     <form method="dialog"><button class="pbtn pbtn-primary">DONE</button></form>
   </dialog>
 

@@ -25,7 +25,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0E0D18; color: var(--text); font-family: var(--px); }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -57,7 +57,7 @@ button { cursor: pointer; }
 .pbtn-big { font-size: 1.25rem; min-height: 56px; width: 100%; }
 .icon-btn { width: 44px; height: 44px; border: 3px solid var(--line); background: var(--panel); color: var(--text); clip-path: var(--step); font-size: 1.2rem; }
 .icon-btn.off { color: var(--muted); text-decoration: line-through; }
-input { background: #0F0E1A; border: 3px solid var(--line); min-height: 46px; padding: 8px 12px; clip-path: var(--step); }
+input, select { background: #0F0E1A; border: 3px solid var(--line); min-height: 46px; padding: 8px 12px; clip-path: var(--step); }
 input:focus { border-color: var(--cyan); outline: none; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
@@ -216,6 +216,9 @@ dialog::backdrop { background: rgba(8,7,16,.7); }
 .field { display: grid; gap: 4px; }
 .check { display: flex; gap: 10px; align-items: center; }
 .check input { width: 22px; height: 22px; min-height: 0; accent-color: var(--primary); clip-path: none; }
+.pet-row { display: flex; gap: 10px; align-items: center; }
+.pet-row select { flex: 1; }
+.pet-preview { width: 52px; height: 56px; image-rendering: pixelated; }
 .ex-groups { overflow-y: auto; max-height: 52vh; display: grid; gap: 8px; }
 .ex-groups details { background: rgba(15,14,26,.8); border: 2px solid var(--line); border-left: 6px solid var(--tc); }
 .ex-groups summary { cursor: pointer; padding: 8px 10px; color: var(--tc); letter-spacing: 1px; }

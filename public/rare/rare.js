@@ -46,6 +46,15 @@
   const colorNow = () => localStorage.getItem('dd-color') || '#7C3AED';
   const applyMotion = () => document.documentElement.classList.toggle('reduce-motion', settings.motion);
   applyMotion();
+  // equipped pet (cosmetic, this device only)
+  const PETS = { dog: '/rare/pets/dog.png' };
+  const applyPet = () => {
+    const src = PETS[store.get('rf-pet', '')] || '';
+    Scene.setPet(src);
+    $('pet-preview').hidden = !src;
+    if (src) $('pet-preview').src = src;
+  };
+  applyPet();
 
   // ---------- sound (synthesised, nothing to download) ----------
   let audio;
@@ -202,6 +211,7 @@
     $('set-name').value = nameNow();
     $('set-sound').checked = settings.sound;
     $('set-motion').checked = settings.motion;
+    $('set-pet').value = PETS[store.get('rf-pet', '')] ? store.get('rf-pet', '') : '';
     $('settings').showModal();
   };
   $('set-name').onchange = (e) => localStorage.setItem('dd-name', e.target.value.trim().slice(0, 20));
@@ -214,6 +224,10 @@
     settings.motion = e.target.checked;
     store.set('rf-motion', settings.motion);
     applyMotion();
+  };
+  $('set-pet').onchange = (e) => {
+    store.set('rf-pet', e.target.value);
+    applyPet();
   };
   const syncMute = () => $('mute').classList.toggle('off', !settings.sound);
   $('mute').onclick = () => {

@@ -351,6 +351,17 @@
   };
   img.src = '/rare/mascot.png';
 
+  // ---------- pet ----------
+  // An equipped pet trots behind the mascot. Sprites live in /rare/pets/ (made by games/rarefinds/art/make_characters.py).
+  let pet = null;
+  function setPet(src) {
+    pet = null;
+    if (!src) return;
+    const p = new Image();
+    p.onload = () => { if (p.src.endsWith(src)) pet = p; };
+    p.src = src;
+  }
+
   function drawKid(x, y, angle, pal, squash) {
     if (customMascot) {
       const turn = Math.round(angle / (Math.PI / 2)) * (Math.PI / 2); // 90 degree steps keep pixels square
@@ -978,6 +989,14 @@
       rect(mascotScreenX - 14, my - mh - 4, 28, mh + 4, '#FFD54F');
       ctx.globalAlpha = 1;
     }
+    if (pet) {
+      const px = mascotScreenX - 28;
+      const hop = moving && !F.still ? Math.round(Math.abs(Math.sin(now / 90)) * 3) : bob;
+      ctx.globalAlpha = 0.22 + 0.1 * F.sunUp;
+      rect(px - 8, base + 6, 16, 2, '#0B1020');
+      ctx.globalAlpha = 1;
+      ctx.drawImage(pet, px - Math.floor(pet.width / 2), base + 6 - pet.height - hop);
+    }
     drawKid(mascotScreenX, my, angle, pal, S.mood === 'sad' ? 1 : 0);
     for (const s of S.sparkles) {
       s.r += s.v;
@@ -992,7 +1011,7 @@
   requestAnimationFrame(frame);
 
   window.Scene = {
-    travel, setMood, jump, MAX_M, ZONE_M, ZONES,
+    travel, setMood, jump, setPet, MAX_M, ZONE_M, ZONES,
     get metres() { return S.metres; },
     zoneAt: (m) => ZONES[Math.min(ZONES.length - 1, Math.floor(m / ZONE_M))],
     clearGolden: () => (S.golden = false),

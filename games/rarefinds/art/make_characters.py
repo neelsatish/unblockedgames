@@ -7,6 +7,10 @@ Usage, from the repo root:
     python games/rarefinds/art/make_characters.py PHOTO [PHOTO ...]
     python games/rarefinds/art/make_characters.py PHOTO --box X,Y,W,H   (head box, if face detection misses)
 
+Pets (face from the photo on a small fur body, saved to public/rare/pets/NAME.png). The dog was made with:
+
+    python games/rarefinds/art/make_characters.py games/rarefinds/art/photos/dog.jpg --pet dog --box 80,390,1280,1240 --eyes 420,770,1100,1000
+
 Each PHOTO becomes public/rare/characters/<photo name>.png, and
 public/rare/characters/sheet.png shows the mascot and every character.
 Photos stay out of git (games/rarefinds/art/photos/ is ignored); only use a
@@ -18,7 +22,7 @@ import os
 
 import cv2
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageEnhance, ImageOps
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 RARE = os.path.join(ROOT, 'public', 'rare')
@@ -137,6 +141,68 @@ def check(img, name, mascot):
                 assert p == INK, (name, x, y, p)
 
 
+# Pet body, front view, hand-drawn like the mascot's uniform: L light fur, M mid fur, D shadow.
+# It starts at row 19 and the photo head is drawn over its top.
+PET_W, PET_H, PET_HEAD_W, PET_COLOURS = 26, 28, 22, 24
+PET_BODY = [
+    '.......MMMMMMMMMMMM.......',
+    '......MLLLLLLLLLLLLM...LM.',
+    '......MLLLLLLLLLLLLM..LM..',
+    '......MLLLLLMMLLLLLMLLM...',
+    '.......LLLLDDDDLLLLMMM....',
+    '.......LLLL....LLLL.......',
+    '.......LLLL....LLLL.......',
+    '......LLLLL....LLLLL......',
+]
+PET_BODY_TOP = 19
+
+
+def make_pet(photo_path, box, eyes=()):
+    """A pet: the animal's face from the photo (inside the ellipse that fits box), on a small fur body.
+    The photo is brightened first, because a fur face shrunk to 22 pixels turns muddy grey otherwise."""
+    pil = ImageOps.exif_transpose(Image.open(photo_path)).convert('RGB')
+    pil = ImageOps.autocontrast(pil, cutoff=1).point(lambda v: 255 * (v / 255) ** 0.6)
+    pil = ImageEnhance.Color(pil).enhance(1.5)
+    x, y, w, h = (int(v) for v in box)
+    a = np.zeros((pil.height + 2 * h, pil.width + 2 * w), np.float32)  # padded so a box past the edge still works
+    cv2.ellipse(a, (x + w + w // 2, y + h + h // 2), (w // 2, h // 2), 0, 0, 360, 1.0, -1)
+    a = a[h + y:h + y + h, w + x:w + x + w]
+    rgb = np.zeros((h, w, 3), np.float32)
+    src = np.array(pil).astype(np.float32)
+    sx0, sy0 = max(0, x), max(0, y)
+    sx1, sy1 = min(pil.width, x + w), min(pil.height, y + h)
+    rgb[sy0 - y:sy1 - y, sx0 - x:sx1 - x] = src[sy0:sy1, sx0:sx1]
+    a[:sy0 - y, :] = 0
+    a[:, :sx0 - x] = 0
+    hw, hh = PET_HEAD_W, round(PET_HEAD_W * h / w)
+    small_a = cv2.resize(a, (hw, hh), interpolation=cv2.INTER_AREA)
+    small = cv2.resize(rgb * a[..., None], (hw, hh), interpolation=cv2.INTER_AREA) / np.maximum(small_a, 1e-3)[..., None]
+    head = np.array(Image.fromarray(np.clip(small, 0, 255).astype(np.uint8)).quantize(PET_COLOURS, method=Image.Quantize.MEDIANCUT).convert('RGB'))
+    opaque = small_a >= 0.5
+    for ex, ey in eyes:  # one bright pixel of eye shine, as the mascot's eye has
+        head[int((ey - y) / h * hh) - 1, int((ex - x) / w * hw) - 1] = (250, 250, 245)
+    tones = sorted({tuple(int(v) for v in head[j, i]) for j in range(hh) for i in range(hw) if opaque[j, i]}, key=sum)
+    fur = {'L': tones[int(len(tones) * 0.85)], 'M': tones[int(len(tones) * 0.6)], 'D': tones[int(len(tones) * 0.35)]}
+    px = {}
+    for dy, row in enumerate(PET_BODY):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                px[(i, PET_BODY_TOP + dy)] = fur[ch] + (255,)
+    left = (PET_W - hw) // 2
+    for j in range(hh):
+        for i in range(hw):
+            if opaque[j, i]:
+                px[(left + i, 1 + j)] = tuple(int(v) for v in head[j, i]) + (255,)
+    img = Image.new('RGBA', (PET_W, PET_H), (0, 0, 0, 0))
+    for k, c in px.items():
+        img.putpixel(k, c)
+    for yy in range(PET_H):
+        for xx in range(PET_W):
+            if (xx, yy) not in px and any((xx + dx, yy + dy) in px for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                img.putpixel((xx, yy), INK)
+    return img
+
+
 def sheet(sprites, scale=6, pad=4):
     cw = (W + pad * 2) * scale
     img = Image.new('RGBA', (cw * len(sprites), (H + pad * 2) * scale), (34, 40, 64, 255))
@@ -150,10 +216,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('photos', nargs='*')
     ap.add_argument('--box', help='X,Y,W,H head box for a single photo')
+    ap.add_argument('--pet', help='make a pet called PET from the one photo; needs --box around the face')
+    ap.add_argument('--eyes', help='X,Y,X,Y eye centres in the photo, for eye shine (pets)')
     args = ap.parse_args()
+    box = tuple(float(v) for v in args.box.split(',')) if args.box else None
+    if args.pet:
+        nums = [float(v) for v in args.eyes.split(',')] if args.eyes else []
+        pet = make_pet(args.photos[0], box, list(zip(nums[::2], nums[1::2])))
+        assert set(pet.getchannel('A').tobytes()) <= {0, 255}
+        os.makedirs(os.path.join(RARE, 'pets'), exist_ok=True)
+        pet.save(os.path.join(RARE, 'pets', args.pet + '.png'))
+        print('wrote pets/' + args.pet + '.png')
+        return
     os.makedirs(OUT, exist_ok=True)
     mascot = Image.open(os.path.join(RARE, 'mascot.png')).convert('RGBA')
-    box = tuple(float(v) for v in args.box.split(',')) if args.box else None
     for path in args.photos:
         name = os.path.splitext(os.path.basename(path))[0].lower().replace(' ', '-')
         img = make(path, box)
