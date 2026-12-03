@@ -54,6 +54,7 @@ function newCode() {
 
 module.exports = function attach(io, opts = {}) {
   const nsp = io.of('/pop');
+  const nameFor = opts.nameFor || ((socket, name) => name);
   // Tests may shorten timings and supply their own questions. Production uses the Rare Finds bank.
   const overrides = opts.settingsOverride || {};
   const reconnectMs = opts.reconnectMs || RECONNECT_MS;
@@ -165,7 +166,7 @@ module.exports = function attach(io, opts = {}) {
   function addMember(socket, room, payload, token) {
     const { name, avatar } = obj(payload);
     const m = {
-      id: crypto.randomUUID(), token, name: cleanName(name), avatar: AVATARS.includes(avatar) ? avatar : AVATARS[room.members.size % AVATARS.length],
+      id: crypto.randomUUID(), token, name: nameFor(socket, cleanName(name)), avatar: AVATARS.includes(avatar) ? avatar : AVATARS[room.members.size % AVATARS.length],
       socketId: socket.id, connected: true, ready: true, autoJoin: true, leaveTimer: null, reports: 0, typingAt: 0,
     };
     room.members.set(m.id, m);
@@ -347,7 +348,7 @@ module.exports = function attach(io, opts = {}) {
       const { room, me } = ctx();
       if (!room || inMatch(room, me.id)) return;
       const { name, avatar } = obj(payload);
-      if (name !== undefined) me.name = cleanName(name);
+      if (name !== undefined) me.name = nameFor(socket, cleanName(name));
       if (AVATARS.includes(avatar)) me.avatar = avatar;
       settle(room);
     });

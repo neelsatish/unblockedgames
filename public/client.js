@@ -61,6 +61,18 @@ function renderProfile() {
 }
 $('name').addEventListener('input', renderProfile);
 renderProfile();
+// Signed in: play under the account name (the server enforces this too).
+window.Account?.mount($('account'));
+let accountName = null;
+window.Account?.onChange((a) => {
+  // The server reads the sign-in when the socket connects, so reconnect when it changes (only while not in a room).
+  const now = a.user ? a.user.name : null;
+  if (now !== accountName && !state && socket.connected) socket.disconnect().connect();
+  accountName = now;
+  $('name').readOnly = !!a.user;
+  $('name').value = a.user ? a.user.name : localStorage.getItem('dd-name') || '';
+  renderProfile();
+});
 
 function showRoomStep(show) {
   $('game-picker').hidden = show;

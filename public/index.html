@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#7C3AED">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237C3AED'/%3E%3Cpath d='M18 44c6-14 10-20 14-20s4 10 8 10 6-6 8-10' stroke='%23FACC15' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -47,6 +47,7 @@
             <input id="name" maxlength="20" autocomplete="nickname" placeholder="e.g. Sam">
           </label>
           <div id="avatar-colors" class="avatar-colors" role="radiogroup" aria-label="Avatar color"></div>
+          <div id="account" hidden></div>
         </div>
       </section>
 
@@ -181,6 +182,7 @@
   <div id="menu" class="menu card" role="menu" hidden></div>
 
   <script src="/badges/badges.js"></script>
+  <script src="/account.js"></script>
   <script src="/socket.io/socket.io.js"></script>
   <script src="client.js"></script>
 </body>

@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js && node games/rarefinds/engine.test.js && node games/party/engine.test.js && node games/party/multi.test.js && node public/badges/badges.test.js",
+    "test": "node test.js && node games/rarefinds/engine.test.js && node games/party/engine.test.js && node games/party/multi.test.js && node public/badges/badges.test.js && node accounts.test.js",
     "build:rarefinds": "node games/rarefinds/build.js",
     "rarefinds:games": "node games/rarefinds/make-games.js --add 7",
     "rarefinds:check": "node games/rarefinds/check.js"
@@ -14,7 +14,10 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19",
     "express": "^4.21.2",
+    "pg": "^8.23.1",
     "socket.io": "^4.8.1"
   },
   "devDependencies": {

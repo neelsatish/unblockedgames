@@ -56,6 +56,12 @@
     .prog { width: 100%; display: grid; gap: 4px; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
     .prog .meter { height: 10px; }
     .done { color: var(--good); font-weight: 700; font-size: .85rem; }
+    .board { padding: 22px 24px; }
+    .board ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: rank; }
+    .board li { counter-increment: rank; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 16px; background: #F7F3FF; box-shadow: var(--well); font-weight: 700; }
+    .board li::before { content: counter(rank); font: 900 1.1rem var(--head); color: var(--primary); width: 1.6em; }
+    .board li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board li b { font-family: var(--head); color: var(--primary-dark); }
     .riddles { padding: 22px 24px; display: grid; gap: 16px; }
     .riddle { display: grid; gap: 8px; }
     .riddle p { margin: 0; font-weight: 500; }
@@ -84,7 +90,14 @@
         <button class="btn" id="preview" type="button" aria-pressed="false">Show all badges (test)</button>
         <button class="btn" id="reset" type="button">Reset my progress</button>
       </div>
+      <div id="account"></div>
     </header>
+
+    <section class="card board" aria-labelledby="top" id="board-card" hidden>
+      <h2 id="top">Top collectors</h2>
+      <ol id="board"></ol>
+      <p class="intro" id="board-empty" hidden>No one with an account has unlocked a badge yet. Be the first.</p>
+    </section>
 
     <section class="card riddles" aria-labelledby="puz">
       <h2 id="puz">Puzzles</h2>
@@ -95,6 +108,7 @@
   </main>
 
   <script src="badges.js"></script>
+  <script src="/account.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -161,9 +175,22 @@
 
     $('preview').onclick = () => { preview = !preview; $('preview').setAttribute('aria-pressed', preview); render(); };
     $('reset').onclick = () => { if (confirm('Reset all badge progress in this browser?')) { Badges.reset(); renderRiddles(); render(); } };
+    async function loadBoard() {
+      if (!window.Account || Account.off) return ($('board-card').hidden = true);
+      try {
+        const top = await Account.leaderboard();
+        $('board-card').hidden = false;
+        $('board-empty').hidden = top.length > 0;
+        $('board').replaceChildren(...top.map((p) => { const li = el('li'); li.append(el('span', '', p.name), el('b', '', `${p.badges} badges`)); return li; }));
+      } catch { $('board-card').hidden = true; }
+    }
     $('preview').setAttribute('aria-pressed', preview);
     renderRiddles();
     render();
+    window.Account?.mount($('account'));
+    window.Account?.onChange(() => { renderRiddles(); render(); });
+    window.Account?.ready.then(loadBoard);
+    window.addEventListener('badges-change', () => { render(); setTimeout(loadBoard, 1500); });
   </script>
 </body>
 </html>

@@ -122,7 +122,20 @@
   };
   const save = (s) => {
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+    window.dispatchEvent?.(new Event('badges-change')); // account.js saves it to the signed-in account
   };
+  // Combine two progress records (this browser + the account): keep the best of each counter and every unlock.
+  function merge(remote) {
+    const s = load();
+    const r = remote && remote.counts ? remote : { counts: {} };
+    for (const [k, v] of Object.entries(r.counts)) if (typeof v === 'number') s.counts[k] = Math.max(s.counts[k] || 0, v);
+    s.days = [...new Set([...(s.days || []), ...(r.days || [])])].slice(-400);
+    s.seen = [...new Set([...(s.seen || []), ...(r.seen || [])])].slice(-200);
+    for (const [id, t] of Object.entries(r.unlocked || {})) s.unlocked[id] = Math.min(s.unlocked[id] || Infinity, t);
+    unlockNew(s);
+    save(s);
+    return s;
+  }
   const add = (s, k, n = 1) => (s.counts[k] = (s.counts[k] || 0) + n);
   const max = (s, k, v) => (s.counts[k] = Math.max(s.counts[k] || 0, v));
 
@@ -213,5 +226,5 @@
     return true;
   }
 
-  window.Badges = { LIST, RIDDLES, record, solve, state: load, reset: () => localStorage.removeItem(KEY) };
+  window.Badges = { LIST, RIDDLES, record, solve, merge, state: load, reset: () => localStorage.removeItem(KEY) };
 })();

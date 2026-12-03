@@ -121,7 +121,8 @@ function safe(fn) {
 const cleanName = (n) => String(typeof n === 'string' ? n : '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Player';
 const obj = (v) => (v && typeof v === 'object' ? v : {});
 
-module.exports = function attach(io) {
+module.exports = function attach(io, opts = {}) {
+  const nameFor = opts.nameFor || ((socket, name) => name);
   const nsp = io.of('/rare');
   const later = (room, ms, fn) => room.timers.push(setTimeout(safe(fn), ms));
   const clearTimers = (room) => {
@@ -275,7 +276,7 @@ module.exports = function attach(io) {
   function addPlayer(socket, room, payload) {
     const { name, color, guest } = obj(payload);
     const p = {
-      id: socket.id, name: cleanName(name), color: COLORS.includes(color) ? color : COLORS[room.colorIdx++ % COLORS.length],
+      id: socket.id, name: nameFor(socket, cleanName(name)), color: COLORS.includes(color) ? color : COLORS[room.colorIdx++ % COLORS.length],
       guest: typeof guest === 'string' ? guest.slice(0, 64) : socket.id, score: 0, roundStart: 0, results: [], connected: true, attempts: 0,
     };
     room.players.set(socket.id, p);

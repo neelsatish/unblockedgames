@@ -1,11 +1,15 @@
 const path = require('path');
 const http = require('http');
+// Local secrets (Neon writes DATABASE_URL here). On Render the variables come from its settings instead.
+for (const f of ['.env.local', '.env']) try { process.loadEnvFile(path.join(__dirname, f)); } catch {}
 const express = require('express');
 const { Server } = require('socket.io');
 const g = require('./game');
 const WORDS = require('./words');
 
 const app = express();
+app.set('trust proxy', 1); // Render terminates HTTPS in front of us; needed for Secure cookies and per-IP limits
+const accounts = require('./accounts')(app);
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/healthz', (req, res) => res.send('ok'));
 const server = http.createServer(app);
@@ -17,8 +21,9 @@ const io = new Server(server, {
   connectionStateRecovery: { maxDisconnectionDuration: GRACE_MS, skipMiddlewares: true },
 });
 
-require('./games/rarefinds/server')(io);
-require('./games/party/server')(io);
+require('./games/rarefinds/server')(io, { nameFor: accounts.nameFor });
+require('./games/party/server')(io, { nameFor: accounts.nameFor });
+for (const nsp of [io.of('/'), io.of('/rare'), io.of('/pop')]) nsp.use(accounts.socketAuth);
 
 const CHOOSE_MS = 15000;
 const REVEAL_MS = 5000;
@@ -202,7 +207,7 @@ function backToLobby(room, why) {
 }
 
 function addPlayer(socket, room, rawName, wantColor) {
-  const name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 20) || `Player ${room.players.size + 1}`;
+  const name = accounts.nameFor(socket, String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 20)) || `Player ${room.players.size + 1}`;
   const player = { id: socket.id, name, score: 0, color: AVATAR_COLORS.includes(wantColor) ? wantColor : AVATAR_COLORS[room.colorIdx++ % AVATAR_COLORS.length], guessed: false, connected: true, msgTimes: [] };
   room.players.set(socket.id, player);
   socket.join(room.code);
