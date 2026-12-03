@@ -990,7 +990,7 @@
       ctx.globalAlpha = 1;
     }
     if (pet) {
-      const px = mascotScreenX - 28;
+      const px = mascotScreenX - 31;
       const hop = moving && !F.still ? Math.round(Math.abs(Math.sin(now / 90)) * 3) : bob;
       ctx.globalAlpha = 0.22 + 0.1 * F.sunUp;
       rect(px - 8, base + 6, 16, 2, '#0B1020');

@@ -47,7 +47,7 @@
   const applyMotion = () => document.documentElement.classList.toggle('reduce-motion', settings.motion);
   applyMotion();
   // equipped pet (cosmetic, this device only)
-  const PETS = { dog: '/rare/pets/dog.png' };
+  const PETS = { ollie: '/rare/pets/ollie.png', alfie: '/rare/pets/alfie.png' };
   const applyPet = () => {
     const src = PETS[store.get('rf-pet', '')] || '';
     Scene.setPet(src);

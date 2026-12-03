@@ -7,9 +7,10 @@ Usage, from the repo root:
     python games/rarefinds/art/make_characters.py PHOTO [PHOTO ...]
     python games/rarefinds/art/make_characters.py PHOTO --box X,Y,W,H   (head box, if face detection misses)
 
-Pets (face from the photo on a small fur body, saved to public/rare/pets/NAME.png). The dog was made with:
+Pets (face from the photo on a small fur body, saved to public/rare/pets/NAME.png) were made with:
 
-    python games/rarefinds/art/make_characters.py games/rarefinds/art/photos/dog.jpg --pet dog --box 80,390,1280,1240 --eyes 420,770,1100,1000
+    python games/rarefinds/art/make_characters.py games/rarefinds/art/photos/ollie.jpg --pet ollie --box 80,390,1280,1240 --eyes 420,770,1100,1000
+    python games/rarefinds/art/make_characters.py games/rarefinds/art/photos/alfie.jpg --pet alfie --box 670,370,760,640 --eyes 905,680,1185,590 --gamma 1 --level --colour 0.8
 
 Each PHOTO becomes public/rare/characters/<photo name>.png, and
 public/rare/characters/sheet.png shows the mascot and every character.
@@ -18,6 +19,7 @@ photo when the person in it (and a parent, for under-18s) has agreed to it
 being public, as was done for the mascot.
 """
 import argparse
+import math
 import os
 
 import cv2
@@ -142,28 +144,37 @@ def check(img, name, mascot):
 
 
 # Pet body, front view, hand-drawn like the mascot's uniform: L light fur, M mid fur, D shadow.
-# It starts at row 19 and the photo head is drawn over its top.
-PET_W, PET_H, PET_HEAD_W, PET_COLOURS = 26, 28, 22, 24
+# It sits under the photo head, whose chin overlaps its top rows.
+PET_W, PET_HEAD_W, PET_COLOURS, PET_OVERLAP = 32, 28, 28, 3
 PET_BODY = [
-    '.......MMMMMMMMMMMM.......',
-    '......MLLLLLLLLLLLLM...LM.',
-    '......MLLLLLLLLLLLLM..LM..',
-    '......MLLLLLMMLLLLLMLLM...',
-    '.......LLLLDDDDLLLLMMM....',
-    '.......LLLL....LLLL.......',
-    '.......LLLL....LLLL.......',
-    '......LLLLL....LLLLL......',
+    '.........MMMMMMMMMMMMMM.........',
+    '........MLLLLLLLLLLLLLLM....LM..',
+    '........MLLLLLLLLLLLLLLM...LLM..',
+    '........MLLLLLLLLLLLLLLM..LLM...',
+    '........MLLLLLLMMLLLLLLMLLLM....',
+    '.........LLLLLDDDDLLLLLMMM......',
+    '.........LLLLL....LLLLL.........',
+    '.........LLLLL....LLLLL.........',
+    '........LLLLLL....LLLLLL........',
 ]
-PET_BODY_TOP = 19
 
 
-def make_pet(photo_path, box, eyes=()):
+def make_pet(photo_path, box, eyes=(), gamma=0.6, level=False, colour=1.5):
     """A pet: the animal's face from the photo (inside the ellipse that fits box), on a small fur body.
-    The photo is brightened first, because a fur face shrunk to 22 pixels turns muddy grey otherwise."""
+    A dark photo is brightened first (gamma below 1), because a fur face shrunk this small turns muddy grey
+    otherwise. level=True turns the photo so the two eyes sit level, for a head held at a tilt."""
     pil = ImageOps.exif_transpose(Image.open(photo_path)).convert('RGB')
-    pil = ImageOps.autocontrast(pil, cutoff=1).point(lambda v: 255 * (v / 255) ** 0.6)
-    pil = ImageEnhance.Color(pil).enhance(1.5)
     x, y, w, h = (int(v) for v in box)
+    if level and len(eyes) == 2:
+        (ax, ay), (bx, by) = eyes
+        turn = math.degrees(math.atan2(by - ay, bx - ax))
+        cx, cy = x + w / 2, y + h / 2
+        pil = pil.rotate(turn, Image.BICUBIC, center=(cx, cy))
+        r = math.radians(turn)  # PIL turns anticlockwise on screen; move the eye points with the picture
+        eyes = [(cx + (ex - cx) * math.cos(r) + (ey - cy) * math.sin(r), cy - (ex - cx) * math.sin(r) + (ey - cy) * math.cos(r))
+                for ex, ey in eyes]
+    pil = ImageOps.autocontrast(pil, cutoff=1, preserve_tone=True).point(lambda v: 255 * (v / 255) ** gamma)
+    pil = ImageEnhance.Color(pil).enhance(colour)
     a = np.zeros((pil.height + 2 * h, pil.width + 2 * w), np.float32)  # padded so a box past the edge still works
     cv2.ellipse(a, (x + w + w // 2, y + h + h // 2), (w // 2, h // 2), 0, 0, 360, 1.0, -1)
     a = a[h + y:h + y + h, w + x:w + x + w]
@@ -183,20 +194,22 @@ def make_pet(photo_path, box, eyes=()):
         head[int((ey - y) / h * hh) - 1, int((ex - x) / w * hw) - 1] = (250, 250, 245)
     tones = sorted({tuple(int(v) for v in head[j, i]) for j in range(hh) for i in range(hw) if opaque[j, i]}, key=sum)
     fur = {'L': tones[int(len(tones) * 0.85)], 'M': tones[int(len(tones) * 0.6)], 'D': tones[int(len(tones) * 0.35)]}
+    body_top = 1 + hh - PET_OVERLAP
+    ph = body_top + len(PET_BODY) + 1
     px = {}
     for dy, row in enumerate(PET_BODY):
         for i, ch in enumerate(row):
             if ch != '.':
-                px[(i, PET_BODY_TOP + dy)] = fur[ch] + (255,)
+                px[(i, body_top + dy)] = fur[ch] + (255,)
     left = (PET_W - hw) // 2
     for j in range(hh):
         for i in range(hw):
             if opaque[j, i]:
                 px[(left + i, 1 + j)] = tuple(int(v) for v in head[j, i]) + (255,)
-    img = Image.new('RGBA', (PET_W, PET_H), (0, 0, 0, 0))
+    img = Image.new('RGBA', (PET_W, ph), (0, 0, 0, 0))
     for k, c in px.items():
         img.putpixel(k, c)
-    for yy in range(PET_H):
+    for yy in range(ph):
         for xx in range(PET_W):
             if (xx, yy) not in px and any((xx + dx, yy + dy) in px for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 img.putpixel((xx, yy), INK)
@@ -218,11 +231,14 @@ def main():
     ap.add_argument('--box', help='X,Y,W,H head box for a single photo')
     ap.add_argument('--pet', help='make a pet called PET from the one photo; needs --box around the face')
     ap.add_argument('--eyes', help='X,Y,X,Y eye centres in the photo, for eye shine (pets)')
+    ap.add_argument('--level', action='store_true', help='turn the pet photo so the eyes sit level')
+    ap.add_argument('--colour', type=float, default=1.5, help='pet photo colour strength: 1 leaves it, lower for warm room light')
+    ap.add_argument('--gamma', type=float, default=0.6, help='pet photo brightness: below 1 brightens, 1 leaves it')
     args = ap.parse_args()
     box = tuple(float(v) for v in args.box.split(',')) if args.box else None
     if args.pet:
         nums = [float(v) for v in args.eyes.split(',')] if args.eyes else []
-        pet = make_pet(args.photos[0], box, list(zip(nums[::2], nums[1::2])))
+        pet = make_pet(args.photos[0], box, list(zip(nums[::2], nums[1::2])), args.gamma, args.level, args.colour)
         assert set(pet.getchannel('A').tobytes()) <= {0, 255}
         os.makedirs(os.path.join(RARE, 'pets'), exist_ok=True)
         pet.save(os.path.join(RARE, 'pets', args.pet + '.png'))
