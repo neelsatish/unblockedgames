@@ -1,13 +1,16 @@
 /* Rare Finds pixel campus: a low-resolution canvas scaled up with crisp pixels.
-   The run crosses seven campus zones (0 to 7,000 m). Time of day runs on its own clock: it starts at the player's
+   The run crosses nine campus zones (0 to 7,000 m). Time of day runs on its own clock: it starts at the player's
    local time and a full day passes every four minutes, so every run sees sunrise, noon, sunset or night.
    Lighting: every scenery colour is multiplied by the current ambient light (L), and lamps, windows, stars and
    fireflies are drawn afterwards at full brightness so they glow at night. */
 (function () {
   const MAX_M = 7000;
   const PX_PER_M = 0.6; // world pixels per metre
-  const ZONE_M = 1000;
-  const ZONES = ['Front Gate', 'Classroom Block', 'Library Courtyard', 'Science Labs', 'Sports Field', 'Auditorium', 'Rooftop Observatory'];
+  const ZONES = ['Front Gate', 'Main Building', 'Classroom Block', 'Library Courtyard', 'Science Labs', 'Sports Field', 'Sports Hall', 'Auditorium', 'Rooftop Observatory'];
+  const ZONE_M = MAX_M / ZONES.length;
+  // Scenery placed when there were seven 1,000 m zones keeps its spot within its zone: old metres to new metres.
+  const OLD_ZONE = [0, 2, 3, 4, 5, 7, 8];
+  const at = (m) => (m >= 7000 ? MAX_M : (OLD_ZONE[Math.floor(m / 1000)] + (m % 1000) / 1000) * ZONE_M);
   const DAY_MS = 240000; // one full day and night
 
   const canvas = document.getElementById('scene');
@@ -290,16 +293,18 @@
   // Near props by zone: each zone has its own mix of things along the path.
   const KINDS = [
     ['tree', 'tree', 'lamp', 'flowers', 'flowers', 'bush', 'bench', 'bin'],
+    ['tree', 'tree', 'bush', 'lamp', 'tree', 'bench', 'flowers', 'bush'],
     ['tree', 'lamp', 'bikes', 'bench', 'notice', 'bin', 'bush', 'tree'],
     ['hedge', 'hedge', 'lamp', 'bench', 'tree', 'flowers', 'statue', 'bench'],
     ['bush', 'lamp', 'solar', 'solar', 'tree', 'vent', 'bin', 'weather'],
     ['cone', 'cone', 'bench', 'hoop', 'lamp', 'cone', 'bottle', 'bush'],
+    ['bench', 'flag', 'lamp', 'bottle', 'bench', 'poster', 'bin', 'flag'],
     ['flag', 'lamp', 'poster', 'bench', 'tree', 'flowers', 'poster', 'bin'],
     ['ac', 'vent', 'antenna', 'tank', 'ac', 'vent', 'pipe', 'ac'],
   ];
   const near = [];
   for (let x = -100; x < worldW; x += 24 + Math.floor(R() * 38)) {
-    const zone = Math.max(0, Math.min(6, Math.floor(x / PX_PER_M / ZONE_M)));
+    const zone = Math.max(0, Math.min(ZONES.length - 1, Math.floor(x / PX_PER_M / ZONE_M)));
     const kinds = KINDS[zone];
     near.push({ x, kind: kinds[Math.floor(R() * kinds.length)], v: R(), zone });
   }
@@ -307,7 +312,7 @@
   const LANDMARKS = [
     { m: 40, kind: 'bus' }, { m: 2480, kind: 'fountain' }, { m: 3600, kind: 'greenhouse' },
     { m: 4250, kind: 'goal' }, { m: 4780, kind: 'goal' }, { m: 6560, kind: 'telescope' },
-  ];
+  ].map((l) => ({ ...l, m: at(l.m) }));
   const fireflies = Array.from({ length: 14 }, () => ({ x: R() * 400, y: R() * 30, p: R() * 6.28, s: 0.3 + R() * 0.5 }));
 
   // ---------- mascot ----------
@@ -499,7 +504,8 @@
 
   function drawZoneBuildings(cam, base) {
     const off = -cam * 0.5;
-    const z = (m) => m * PX_PER_M * 0.5 + off; // mid layer screen x for a metre mark
+    const z = (m) => at(m) * PX_PER_M * 0.5 + off; // mid layer screen x for an old-layout metre mark
+    const zk = (k, f) => (k + f) * ZONE_M * PX_PER_M * 0.5 + off; // mid layer screen x, a fraction f into zone k
     const wall = '#F4EBDD', brick = '#E8641E', roof = '#1F2A5C', win = '#9CC3EE';
     // 0 m: gate arch with flag
     let x = Math.round(z(150));
@@ -528,31 +534,33 @@
     }
     banner(z(420), base - 40, 'star'); banner(z(1180), base - 50, 'heart'); banner(z(1460), base - 44, 'trophy');
     banner(z(5210), base - 38, 'heart'); banner(z(5320), base - 38, 'star');
-    // 1000 m: classroom blocks with a clock tower
+    mainBuilding(Math.round(zk(1, 0.04)), base, win);
+    sportsHall(Math.round(zk(6, 0.04)), base);
+    // classroom blocks with a clock tower
     for (let i = 0; i < 3; i++) building(z(1050 + i * 280), base, 90, 54 + (i % 2) * 10, i % 2 ? wall : brick, roof, win, 'door');
     x = Math.round(z(1520));
     building(x, base, 22, 84, wall, roof, win, '');
     P(x + 5, base - 78, 12, 12, '#FFFFFF'); P(x + 10, base - 76, 1, 5, '#1B1B2F'); P(x + 10, base - 72, 4, 1, '#1B1B2F');
-    // 2000 m: library with columns
+    // library with columns
     x = Math.round(z(2150));
     building(x, base, 130, 48, wall, roof, win, '');
     for (let i = 0; i < 6; i++) { P(x + 10 + i * 22, base - 30, 4, 30, '#FFFFFF'); P(x + 13 + i * 22, base - 30, 1, 30, '#C9C3B6'); }
     P(x + 40, base - 58, 50, 10, roof); P(x + 52, base - 64, 26, 6, roof);
-    // 3000 m: labs with vents and a dome
+    // labs with vents and a dome
     x = Math.round(z(3100));
     building(x, base, 110, 60, brick, roof, win, 'door');
     P(x + 20, base - 74, 6, 14, '#8A8A8A'); P(x + 80, base - 70, 6, 10, '#8A8A8A');
     puff(x + 23, base - 76, 1); puff(x + 83, base - 72, 2);
     building(z(3420), base, 80, 44, wall, roof, win, '');
-    // 4000 m: bleachers and floodlights
+    // sports field: bleachers and floodlights
     x = Math.round(z(4100));
     for (let i = 0; i < 4; i++) { P(x + i * 6, base - 8 - i * 6, 120 - i * 12, 6, '#3D6FB6'); P(x + i * 6, base - 8 - i * 6, 120 - i * 12, 1, '#6E97D6'); }
     for (const m of [4500, 4800]) floodlight(Math.round(z(m)), base);
-    // 5000 m: auditorium with dome
+    // auditorium with dome
     x = Math.round(z(5150));
     building(x, base, 140, 44, wall, roof, win, 'door');
     for (let i = 0; i < 18; i++) P(x + 70 - (18 - i) * 2, base - 44 - i, (18 - i) * 4, 1, i < 3 ? lighten(roof, 0.2) : roof);
-    // 6000 m: observatory dome and telescope slot
+    // observatory dome and telescope slot
     x = Math.round(z(6250));
     building(x, base, 100, 50, brick, roof, win, '');
     for (let i = 0; i < 22; i++) P(x + 50 - (22 - i) * 1.6, base - 50 - i, (22 - i) * 3.2, 1, i % 6 === 0 ? '#EEF1F6' : '#D8DDE6');
@@ -591,21 +599,69 @@
     ctx.globalAlpha = 1;
   }
 
+  // Main building (from a photo of the school): a long red block over a white ground floor, a white portico, trees in front.
+  function mainBuilding(x, base, win) {
+    if (x > W + 10 || x < -250) return;
+    const red = '#D8382F', white = '#F2EFE6', trim = '#E4DED2';
+    building(x, base, 200, 50, red, trim, '#5A2626', '');
+    building(x + 30, base, 120, 26, white, trim, win, 'door');
+    building(x + 150, base, 30, 34, '#EDE0B8', trim, win, ''); // cream stair tower
+    // portico: flat canopy on white columns
+    P(x + 176, base - 30, 54, 4, white); P(x + 176, base - 26, 54, 1, darken(white, 0.2));
+    for (let i = 0; i < 4; i++) { P(x + 180 + i * 15, base - 26, 3, 26, white); P(x + 182 + i * 15, base - 26, 1, 26, '#C9C3B6'); }
+    // trees out front
+    for (const [tx, v] of [[x - 6, 0.5], [x + 20, 0.62], [x + 110, 0.55], [x + 150, 0.7]]) {
+      P(tx + 13, base - 14, 3, 14, '#6B4423');
+      ctx.drawImage(canopy(2, Math.floor(v * 97) % 3), tx, base - 38);
+    }
+  }
+  // Sports hall (from a photo of the school's covered hall): a huge roof on pillars over a court, with seats and stands.
+  function sportsHall(x, base) {
+    if (x > W + 10 || x < -250) return;
+    const w = 220, eave = base - 66, cream = '#E6DCC0', under = '#4A3B30';
+    // white end wall with a tall window and a screen
+    P(x + 10, base - 50, 70, 50, '#ECEAE2');
+    for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) P(x + 26 + gx * 9, base - 46 + gy * 8, 7, 6, mix('#9CC3EE', F.light.bot, 0.35));
+    P(x + 32, base - 20, 26, 14, '#20253A'); P(x + 34, base - 18, 22, 10, '#E86A9A');
+    // stands stepping up on the right
+    for (let i = 0; i < 5; i++) P(x + 130 + i * 8, base - 4 - i * 5, w - 130 - i * 8, 5, i % 2 ? '#A88360' : '#B8916C');
+    // rows of blue chairs and a stack by the stands
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 14; c++) P(x + 14 + c * 7 + r * 3, base - 5 + r * 3, 3, 3, r ? '#3B7BE0' : '#2F67C4');
+    P(x + 112, base - 9, 12, 9, '#2F67C4');
+    // roof: a wide shallow gable, dark underneath, with light skylight strips and cream trusses
+    for (let i = 0; i < 14; i++) {
+      const inset = Math.round((14 - i) * 3.2);
+      P(x - 6 + inset, eave - 14 + i, w + 12 - inset * 2, 1, i < 2 ? '#B9B6AE' : under);
+    }
+    for (let k = 0; k < 6; k++) P(x + 18 + k * 34, eave - 9, 14, 3, '#D9E6EC'); // skylights
+    P(x - 6, eave, w + 12, 3, cream);
+    // pillars and trusses
+    for (let i = 0; i <= 5; i++) {
+      const px = x - 2 + i * 44;
+      P(px, eave, 4, base - eave, cream); P(px + 3, eave, 1, base - eave, darken(cream, 0.18));
+      if (i < 5) for (let t = 0; t < 22; t++) P(px + 2 + t * 2, eave + 3 + Math.round(Math.abs(t - 11) * 0.5), 2, 1, darken(cream, 0.1));
+    }
+    // hanging lamps glow at night
+    for (let k = 0; k < 5; k++) { P(x + 22 + k * 44, eave + 3, 3, 2, '#3A3A48'); if (F.dark > 0.3) { rect(x + 22 + k * 44, eave + 5, 3, 1, '#FFF2C0'); emit(x + 23 + k * 44, eave + 6, 12, '#FFE7B0', 0.5); } }
+  }
+
   // ---------- ground: each zone has its own surface ----------
   const SURF = [
     { grass: '#5BA34B', path: '#D9B98A', seam: '#C7A473', low: '#4C9140', tile: 12 },
+    { grass: '#5BA34B', path: '#A9A8A2', seam: '#96958E', low: '#4C9140', tile: 30, kerb: true },
     { grass: '#5BA34B', path: '#BDB8AC', seam: '#A39E92', low: '#4C9140', tile: 8 },
     { grass: '#4F9A47', path: '#D4C6AA', seam: '#B8A98C', low: '#478C3E', tile: 10, checker: true },
     { grass: '#5BA34B', path: '#AEB6BB', seam: '#949CA2', low: '#4C9140', tile: 16 },
-    { grass: '#67B550', path: '#C8553D', seam: '#FFFFFF', low: '#4FA046', tile: 0, track: true },
+    { grass: '#67B550', path: '#C8553D', seam: '#FFFFFF', low: '#4FA046', tile: 0, track: true, stripes: true },
+    { grass: '#5BA34B', path: '#BDBDB6', seam: '#F4F4F0', low: '#4C9140', tile: 40, carpet: true },
     { grass: '#5BA34B', path: '#B5654A', seam: '#96503A', low: '#4C9140', tile: 6 },
     { grass: '#9A9AA6', path: '#7D7D8C', seam: '#6A6A78', low: '#686876', tile: 20, roof: true },
   ];
   function drawGround(cam, base) {
-    for (let zi = 0; zi < 7; zi++) {
+    for (let zi = 0; zi < ZONES.length; zi++) {
       const s = SURF[zi];
       const x0 = zi === 0 ? -10 : Math.round(zi * ZONE_M * PX_PER_M - cam);
-      const x1 = zi === 6 ? W + 10 : Math.round((zi + 1) * ZONE_M * PX_PER_M - cam);
+      const x1 = zi === ZONES.length - 1 ? W + 10 : Math.round((zi + 1) * ZONE_M * PX_PER_M - cam);
       if (x1 < 0 || x0 > W) continue;
       const w = x1 - x0;
       P(x0, base, w, 6, s.grass);
@@ -623,8 +679,15 @@
         }
         if (!s.roof) P(x0, base + 11, w, 1, s.seam);
       }
+      if (s.kerb) // yellow and black kerb
+        for (let tx = x0 - ((((x0 + cam) % 8) + 8) % 8); tx < x1; tx += 8) {
+          const y0 = Math.max(x0, tx), y1 = Math.min(x1, tx + 4), k0 = Math.max(x0, tx + 4), k1 = Math.min(x1, tx + 8);
+          if (y1 > y0) P(y0, base + 6, y1 - y0, 2, '#F2C230');
+          if (k1 > k0) P(k0, base + 6, k1 - k0, 2, '#22222A');
+        }
+      if (s.carpet) { P(x0, base + 12, w, 3, '#C8302C'); P(x0, base + 12, w, 1, '#E04A40'); } // red carpet through the hall
       P(x0, base + 16, w, H - base - 16, s.low);
-      if (zi === 4) {
+      if (s.stripes) {
         // mowing stripes on the field
         for (let sx = x0 + ((((-cam) % 24) + 24) % 24); sx < x1; sx += 24) P(sx, base + 16, 12, H - base - 16, lighten(s.low, 0.07));
       } else if (!s.roof) {
