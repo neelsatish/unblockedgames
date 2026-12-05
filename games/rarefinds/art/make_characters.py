@@ -9,7 +9,7 @@ People: python games/rarefinds/art/make_characters.py PHOTO --box X,Y,W,H --name
   shows the mascot and every character. The characters were made with:
 
     aryaveer-one  --box 90,80,630,680
-    ujaan         --box 30,25,305,375
+    ujaan         --box 270,212,415,438 --no-stretch --colour 0.7 --gamma 1.6  (photo ujaan.jpg)
     bhavit        --box 0,0,340,510
     neel          --box 35,45,270,310 --colour 0.7
     reyansh       --box 25,22,43,53 --colour 0.85
